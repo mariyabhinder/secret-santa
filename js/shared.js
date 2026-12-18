@@ -20,7 +20,31 @@ function capitalizeFirst(str) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// ===== Load setup from the organizer flow, or fall back to demo data =====
+// ===== Gift idea catalog, shared by the "add gifts" and "wishlist" pages =====
+// Amazon blocks automated fetching (bot-detection returns HTTP 503), so photos and
+// live prices can't be pulled in here. Each item instead names a real, well-known
+// product and links to a live Amazon *search* for it, which always resolves to real,
+// current listings rather than a possibly-stale guessed product link.
+function amazonSearchUrl(name) {
+  return `https://www.amazon.com/s?k=${encodeURIComponent(name)}`;
+}
+
+const PRODUCTS = [
+  { id: 'echo-dot', name: 'Amazon Echo Dot Smart Speaker', icon: '\u{1F50A}' },
+  { id: 'kindle', name: 'Kindle Paperwhite E-reader', icon: '\u{1F4D6}' },
+  { id: 'stanley', name: 'Stanley Quencher Tumbler', icon: '\u{1F964}' },
+  { id: 'lego', name: 'LEGO Classic Creative Brick Set', icon: '\u{1F9F1}' },
+  { id: 'yeti', name: 'YETI Rambler Mug', icon: '☕' },
+  { id: 'candle', name: 'Scented Candle Gift Set', icon: '\u{1F56F}️' },
+  { id: 'socks', name: 'Fuzzy Socks Gift Set', icon: '\u{1F9E6}' },
+  { id: 'codenames', name: 'Codenames Board Game', icon: '\u{1F3B2}' },
+  { id: 'cocoa', name: 'Hot Chocolate Bombs Gift Set', icon: '\u{1F36B}' },
+  { id: 'earbuds', name: 'Wireless Bluetooth Earbuds', icon: '\u{1F3A7}' },
+];
+
+// ===== Demo fallback, used only when there's no ?session= code at all =====
+// (e.g. opening the pages straight from js/main.js's old local-only flow,
+// such as under the plain Node dev server which has no /api backend).
 const DEMO_DATA = {
   organizer: 'Alex',
   role: 'organize-participate',
@@ -31,7 +55,7 @@ const DEMO_DATA = {
   message: "Can't wait to celebrate with all of you! Keep your drawn name a secret. 🎄",
 };
 
-function loadSetup() {
+function loadLocalSetup() {
   try {
     const raw = sessionStorage.getItem('secretSantaSetup');
     if (raw) return JSON.parse(raw);
@@ -40,8 +64,6 @@ function loadSetup() {
   }
   return null;
 }
-
-const setup = loadSetup() || DEMO_DATA;
 
 function buildEligible(data) {
   if (data.eligibleNames && data.eligibleNames.length) {
@@ -57,19 +79,10 @@ function buildEligible(data) {
   return list;
 }
 
-const eligible = buildEligible(setup);
-const exclusions = setup.exclusions || {};
-
-// Which person is viewing this page: ?me=<id>, else the organizer, else the first participant.
-const params = new URLSearchParams(window.location.search);
-const meParam = params.get('me');
-const me =
-  eligible.find((p) => p.id === meParam) ||
-  eligible.find((p) => p.id === 'organizer') ||
-  eligible[0];
-
-// ===== Name-draw assignment (derangement respecting exclusions), persisted for the session =====
-function generateAssignment(people, exclusionMap) {
+// Local-only derangement + sessionStorage caching, used only in the no-backend
+// demo fallback (a real session always gets its one shared assignment from
+// the server, generated once at creation so every viewer agrees).
+function generateAssignmentLocally(people, exclusionMap) {
   const ids = people.map((p) => p.id);
   const n = ids.length;
   if (n < 2) return {};
@@ -92,7 +105,7 @@ function generateAssignment(people, exclusionMap) {
   return {};
 }
 
-function loadOrCreateAssignment() {
+function loadOrCreateLocalAssignment(eligibleList, exclusionMap) {
   const raw = sessionStorage.getItem('secretSantaAssignments');
   if (raw) {
     try {
@@ -101,34 +114,247 @@ function loadOrCreateAssignment() {
       // regenerate below
     }
   }
-  const map = generateAssignment(eligible, exclusions);
+  const map = generateAssignmentLocally(eligibleList, exclusionMap);
   sessionStorage.setItem('secretSantaAssignments', JSON.stringify(map));
   return map;
 }
 
-const assignment = me ? loadOrCreateAssignment() : {};
-const myDrawId = me ? assignment[me.id] : null;
-const myDrawName = (eligible.find((p) => p.id === myDrawId) || {}).name || 'a fellow Santa';
-const revealKey = `secretSantaRevealed_${me ? me.id : 'guest'}`;
-
-// ===== Gift idea catalog, shared by the "add gifts" and "wishlist" pages =====
-// Amazon blocks automated fetching (bot-detection returns HTTP 503), so photos and
-// live prices can't be pulled in here. Each item instead names a real, well-known
-// product and links to a live Amazon *search* for it, which always resolves to real,
-// current listings rather than a possibly-stale guessed product link.
-function amazonSearchUrl(name) {
-  return `https://www.amazon.com/s?k=${encodeURIComponent(name)}`;
+async function fetchJSON(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) {
+    const err = new Error('request_failed');
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
 }
 
-const PRODUCTS = [
-  { id: 'echo-dot', name: 'Amazon Echo Dot Smart Speaker', icon: '\u{1F50A}' },
-  { id: 'kindle', name: 'Kindle Paperwhite E-reader', icon: '\u{1F4D6}' },
-  { id: 'stanley', name: 'Stanley Quencher Tumbler', icon: '\u{1F964}' },
-  { id: 'lego', name: 'LEGO Classic Creative Brick Set', icon: '\u{1F9F1}' },
-  { id: 'yeti', name: 'YETI Rambler Mug', icon: '☕' },
-  { id: 'candle', name: 'Scented Candle Gift Set', icon: '\u{1F56F}️' },
-  { id: 'socks', name: 'Fuzzy Socks Gift Set', icon: '\u{1F9E6}' },
-  { id: 'codenames', name: 'Codenames Board Game', icon: '\u{1F3B2}' },
-  { id: 'cocoa', name: 'Hot Chocolate Bombs Gift Set', icon: '\u{1F36B}' },
-  { id: 'earbuds', name: 'Wireless Bluetooth Earbuds', icon: '\u{1F3A7}' },
-];
+// ===== Public global: everything home.js / add-gifts.js / wishlist.js need,
+// resolved once session + identity are known. =====
+const params = new URLSearchParams(window.location.search);
+const sessionCode = params.get('session');
+const meParam = params.get('me');
+
+const SecretSanta = {
+  sessionCode,
+  PRODUCTS,
+  amazonSearchUrl,
+  formatDateReadable,
+  capitalizeFirst,
+};
+window.SecretSanta = SecretSanta;
+
+SecretSanta.ready = (async function bootstrap() {
+  let setup;
+  let remote = null;
+
+  if (sessionCode) {
+    try {
+      remote = await fetchJSON(`/api/session/${encodeURIComponent(sessionCode)}`);
+    } catch (err) {
+      remote = null;
+    }
+
+    if (!remote) {
+      // A session code is in the URL but the server doesn't recognize it
+      // (bad link, or no backend reachable) — nothing to show here.
+      window.location.href = 'index.html';
+      return new Promise(() => {}); // never resolves; we're navigating away
+    }
+  }
+
+  if (remote) {
+    setup = {
+      organizer: remote.organizerName,
+      role: remote.role,
+      eligibleNames: remote.eligible,
+      exclusions: remote.exclusions || {},
+      exchangeDate: remote.exchangeDate || '',
+      message: remote.message || '',
+    };
+  } else {
+    setup = loadLocalSetup() || DEMO_DATA;
+  }
+
+  const eligible = buildEligible(setup);
+  const exclusions = setup.exclusions || {};
+
+  let me = null;
+  if (meParam) {
+    me = eligible.find((p) => p.id === meParam) || null;
+  } else if (!sessionCode) {
+    // Legacy/demo convenience when there's no real identity in the URL at all.
+    me = eligible.find((p) => p.id === 'organizer') || eligible[0] || null;
+  }
+
+  // Organizer chose "Only Organize" (not a participant), viewing their own
+  // event: valid, just has no draw/gifts/wishlist of their own.
+  const isOrganizerOnlyViewer = meParam === 'organizer' && !me;
+
+  if (sessionCode && !me && !isOrganizerOnlyViewer) {
+    // No valid identity for this session — send them through the join flow.
+    window.location.href = `join.html?session=${encodeURIComponent(sessionCode)}`;
+    return new Promise(() => {});
+  }
+
+  let myDrawId = null;
+  let myDrawName = 'a fellow Santa';
+
+  if (me) {
+    if (remote) {
+      try {
+        const draw = await fetchJSON(
+          `/api/session/${encodeURIComponent(sessionCode)}/draw?me=${encodeURIComponent(me.id)}`
+        );
+        myDrawId = draw.receiverId;
+        myDrawName = draw.receiverName;
+      } catch (err) {
+        // leave the placeholder name; the envelope just won't have a real match
+      }
+    } else {
+      const assignment = loadOrCreateLocalAssignment(eligible, exclusions);
+      myDrawId = assignment[me.id] || null;
+      myDrawName = (eligible.find((p) => p.id === myDrawId) || {}).name || 'a fellow Santa';
+    }
+  }
+
+  const revealKey = `secretSantaRevealed_${sessionCode || 'demo'}_${me ? me.id : 'guest'}`;
+
+  async function loadWishlist(personId) {
+    if (remote) {
+      try {
+        return await fetchJSON(
+          `/api/session/${encodeURIComponent(sessionCode)}/wishlist?me=${encodeURIComponent(personId)}`
+        );
+      } catch (err) {
+        return [];
+      }
+    }
+    try {
+      const raw = sessionStorage.getItem(`secretSantaWishlist_${personId}`);
+      if (raw) return JSON.parse(raw);
+    } catch (err) {
+      // fall through
+    }
+    return [];
+  }
+
+  async function saveWishlist(personId, items) {
+    if (remote) {
+      try {
+        await fetch(
+          `/api/session/${encodeURIComponent(sessionCode)}/wishlist?me=${encodeURIComponent(personId)}`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(items),
+          }
+        );
+      } catch (err) {
+        // best-effort; the UI already reflects the change locally
+      }
+      return;
+    }
+    try {
+      sessionStorage.setItem(`secretSantaWishlist_${personId}`, JSON.stringify(items));
+    } catch (err) {
+      // ignore
+    }
+  }
+
+  async function loadAllWishlists() {
+    if (remote) {
+      try {
+        return await fetchJSON(`/api/session/${encodeURIComponent(sessionCode)}/wishlists`);
+      } catch (err) {
+        return {};
+      }
+    }
+    const result = {};
+    eligible.forEach((p) => {
+      try {
+        const raw = sessionStorage.getItem(`secretSantaWishlist_${p.id}`);
+        result[p.id] = raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        result[p.id] = [];
+      }
+    });
+    return result;
+  }
+
+  // ----- The gift each person makes for their match: { items, wrap } -----
+  const giftApi = (personId) =>
+    `/api/session/${encodeURIComponent(sessionCode)}/gift?me=${encodeURIComponent(personId)}`;
+  const localGiftKey = (personId) => `secretSantaGift_demo_${personId}`;
+
+  async function loadGift(personId) {
+    const empty = { items: [], wrap: null };
+    if (remote) {
+      try {
+        return { ...empty, ...(await fetchJSON(giftApi(personId))) };
+      } catch (err) {
+        return empty;
+      }
+    }
+    try {
+      const raw = localStorage.getItem(localGiftKey(personId));
+      if (raw) return { ...empty, ...JSON.parse(raw) };
+    } catch (err) {
+      // fall through
+    }
+    return empty;
+  }
+
+  async function saveGift(personId, gift) {
+    if (remote) {
+      const res = await fetch(giftApi(personId), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(gift),
+      });
+      if (!res.ok) throw new Error('save_failed');
+      return;
+    }
+    localStorage.setItem(localGiftKey(personId), JSON.stringify(gift));
+  }
+
+  // Every wrapped gift in the game, as shown under the tree (looks + "From"
+  // note only; the server never says who gave which one).
+  async function loadTreeGifts() {
+    if (remote) {
+      try {
+        return await fetchJSON(`/api/session/${encodeURIComponent(sessionCode)}/gifts`);
+      } catch (err) {
+        return [];
+      }
+    }
+    const gifts = [];
+    eligible.forEach((p) => {
+      try {
+        const g = JSON.parse(localStorage.getItem(localGiftKey(p.id)) || 'null');
+        if (g && g.wrap && g.wrap.wrapped && g.items && g.items.length) gifts.push(g.wrap);
+      } catch (err) {
+        // skip
+      }
+    });
+    return gifts;
+  }
+
+  return {
+    setup,
+    eligible,
+    exclusions,
+    me,
+    isOrganizerOnlyViewer,
+    myDrawId,
+    myDrawName,
+    revealKey,
+    sessionCode,
+    loadWishlist,
+    saveWishlist,
+    loadAllWishlists,
+    loadGift,
+    saveGift,
+    loadTreeGifts,
+  };
+})();

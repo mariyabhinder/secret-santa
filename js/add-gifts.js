@@ -53,176 +53,213 @@
   tick();
 })();
 
-// ===== Header: who this page is for =====
-document.getElementById('drawn-name-box').textContent = myDrawName;
+SecretSanta.ready.then(async (ctx) => {
+  const { me, myDrawName, sessionCode, isOrganizerOnlyViewer, loadGift, saveGift } = ctx;
+  const { PRODUCTS, amazonSearchUrl } = SecretSanta;
 
-const backLink = document.getElementById('back-link');
-if (me) {
-  backLink.href = `home.html?me=${encodeURIComponent(me.id)}`;
-}
-
-// ===== Gift ideas =====
-// PRODUCTS and amazonSearchUrl come from js/shared.js, shared with the wishlist page.
-
-// ===== The gift box: which product ids this viewer has added =====
-const boxKey = `secretSantaBox_${me ? me.id : 'guest'}`;
-
-function loadBox() {
-  try {
-    const raw = sessionStorage.getItem(boxKey);
-    if (raw) return JSON.parse(raw);
-  } catch (err) {
-    // fall through to empty box
-  }
-  return [];
-}
-
-let boxItems = loadBox();
-
-function saveBox() {
-  sessionStorage.setItem(boxKey, JSON.stringify(boxItems));
-}
-
-function isInBox(id) {
-  return boxItems.includes(id);
-}
-
-function toggleBox(id) {
-  if (isInBox(id)) {
-    boxItems = boxItems.filter((itemId) => itemId !== id);
-  } else {
-    boxItems.push(id);
-  }
-  saveBox();
-  renderBox();
-  syncProductButtons();
-}
-
-// ===== Render the cardboard box's contents =====
-const boxInsideEl = document.getElementById('box-inside');
-const boxCountEl = document.getElementById('box-count');
-const wrapGiftBtn = document.getElementById('wrap-gift-btn');
-const wrapFeedbackEl = document.getElementById('wrap-feedback');
-const MAX_VISIBLE_CHIPS = 6;
-
-function renderBox() {
-  boxInsideEl.innerHTML = '';
-  boxCountEl.textContent = boxItems.length === 1 ? '1 gift in the box' : `${boxItems.length} gifts in the box`;
-  wrapGiftBtn.disabled = boxItems.length === 0;
-
-  if (boxItems.length === 0) {
-    const hint = document.createElement('p');
-    hint.className = 'box-empty-hint';
-    hint.textContent = 'Empty for now — add a gift!';
-    boxInsideEl.appendChild(hint);
+  if (isOrganizerOnlyViewer) {
+    window.location.href = `home.html${sessionCode ? `?session=${encodeURIComponent(sessionCode)}&me=organizer` : ''}`;
     return;
   }
 
-  const visible = boxItems.slice(0, MAX_VISIBLE_CHIPS);
-  const overflow = boxItems.length - visible.length;
+  // ===== Header: who this page is for =====
+  document.getElementById('drawn-name-box').textContent = myDrawName;
 
-  visible.forEach((id) => {
-    const product = PRODUCTS.find((p) => p.id === id);
-    if (!product) return;
-    const chip = document.createElement('span');
-    chip.className = 'gift-chip';
-    chip.title = `${product.name} — click to remove`;
-    chip.textContent = product.icon;
-    chip.addEventListener('click', () => toggleBox(id));
-    boxInsideEl.appendChild(chip);
-  });
+  const backLink = document.getElementById('back-link');
+  const homeUrl = me
+    ? `home.html?${sessionCode ? `session=${encodeURIComponent(sessionCode)}&` : ''}me=${encodeURIComponent(me.id)}`
+    : 'home.html';
+  backLink.href = homeUrl;
 
-  if (overflow > 0) {
-    const more = document.createElement('span');
-    more.className = 'gift-chip gift-chip-more';
-    more.textContent = `+${overflow} more`;
-    boxInsideEl.appendChild(more);
+  // ===== Gift ideas =====
+  // PRODUCTS and amazonSearchUrl come from js/shared.js, shared with the wishlist page.
+
+  // ===== The gift: which product ids are in the box, plus how it's wrapped.
+  // Stored on the server (per game, per giver) so it survives across devices. =====
+  const gift = me ? await loadGift(me.id) : { items: [], wrap: null };
+  let boxItems = gift.items;
+  let wrap = gift.wrap;
+
+  // Saves are queued so a fast run of clicks can't land out of order.
+  let saveChain = Promise.resolve();
+  function persistGift() {
+    if (!me) return Promise.resolve();
+    const snapshot = { items: [...boxItems], wrap };
+    const next = saveChain.then(() => saveGift(me.id, snapshot));
+    saveChain = next.catch(() => {});
+    return next;
   }
-}
 
-// ===== Render the product cards =====
-const productsGrid = document.getElementById('products-grid');
+  function saveBox() {
+    persistGift().catch(() => {
+      // Best-effort: the box on screen already shows the change, and the
+      // next successful save carries the full current contents.
+    });
+  }
 
-function buildProductCard(product) {
-  const card = document.createElement('article');
-  card.className = 'product-card';
-  card.dataset.name = product.name.toLowerCase();
+  function isInBox(id) {
+    return boxItems.includes(id);
+  }
 
-  const icon = document.createElement('div');
-  icon.className = 'product-icon';
-  icon.textContent = product.icon;
+  function toggleBox(id) {
+    if (isInBox(id)) {
+      boxItems = boxItems.filter((itemId) => itemId !== id);
+    } else {
+      boxItems.push(id);
+    }
+    saveBox();
+    renderBox();
+    syncProductButtons();
+  }
 
-  const name = document.createElement('h4');
-  name.className = 'product-name';
-  name.textContent = product.name;
+  // ===== Render the cardboard box's contents =====
+  const boxInsideEl = document.getElementById('box-inside');
+  const boxCountEl = document.getElementById('box-count');
+  const wrapGiftBtn = document.getElementById('wrap-gift-btn');
+  const wrapFeedbackEl = document.getElementById('wrap-feedback');
+  const MAX_VISIBLE_CHIPS = 6;
 
-  const note = document.createElement('p');
-  note.className = 'product-note';
-  note.textContent = 'See current price on Amazon';
+  function renderBox() {
+    boxInsideEl.innerHTML = '';
+    boxCountEl.textContent = boxItems.length === 1 ? '1 gift in the box' : `${boxItems.length} gifts in the box`;
+    wrapGiftBtn.disabled = boxItems.length === 0;
 
-  const actions = document.createElement('div');
-  actions.className = 'product-actions';
+    if (boxItems.length === 0) {
+      const hint = document.createElement('p');
+      hint.className = 'box-empty-hint';
+      hint.textContent = 'Empty for now — add a gift!';
+      boxInsideEl.appendChild(hint);
+      return;
+    }
 
-  const viewLink = document.createElement('a');
-  viewLink.className = 'btn-view';
-  viewLink.href = amazonSearchUrl(product.name);
-  viewLink.target = '_blank';
-  viewLink.rel = 'noopener noreferrer';
-  viewLink.textContent = 'View on Amazon';
+    const visible = boxItems.slice(0, MAX_VISIBLE_CHIPS);
+    const overflow = boxItems.length - visible.length;
 
-  const addBtn = document.createElement('button');
-  addBtn.type = 'button';
-  addBtn.className = 'btn-add-box';
-  addBtn.dataset.productId = product.id;
-  addBtn.addEventListener('click', () => toggleBox(product.id));
+    visible.forEach((id) => {
+      const product = PRODUCTS.find((p) => p.id === id);
+      if (!product) return;
+      const chip = document.createElement('span');
+      chip.className = 'gift-chip';
+      chip.title = `${product.name} — click to remove`;
+      chip.textContent = product.icon;
+      chip.addEventListener('click', () => toggleBox(id));
+      boxInsideEl.appendChild(chip);
+    });
 
-  actions.appendChild(viewLink);
-  actions.appendChild(addBtn);
+    if (overflow > 0) {
+      const more = document.createElement('span');
+      more.className = 'gift-chip gift-chip-more';
+      more.textContent = `+${overflow} more`;
+      boxInsideEl.appendChild(more);
+    }
+  }
 
-  card.appendChild(icon);
-  card.appendChild(name);
-  card.appendChild(note);
-  card.appendChild(actions);
+  // ===== Render the product cards =====
+  const productsGrid = document.getElementById('products-grid');
 
-  return card;
-}
+  function buildProductCard(product) {
+    const card = document.createElement('article');
+    card.className = 'product-card';
+    card.dataset.name = product.name.toLowerCase();
 
-PRODUCTS.forEach((product) => {
-  productsGrid.appendChild(buildProductCard(product));
-});
+    const icon = document.createElement('div');
+    icon.className = 'product-icon';
+    icon.textContent = product.icon;
 
-function syncProductButtons() {
-  productsGrid.querySelectorAll('.btn-add-box').forEach((btn) => {
-    const inBox = isInBox(btn.dataset.productId);
-    btn.textContent = inBox ? 'Added ✓' : 'Add to Box';
-    btn.classList.toggle('added', inBox);
+    const name = document.createElement('h4');
+    name.className = 'product-name';
+    name.textContent = product.name;
+
+    const note = document.createElement('p');
+    note.className = 'product-note';
+    note.textContent = 'See current price on Amazon';
+
+    const actions = document.createElement('div');
+    actions.className = 'product-actions';
+
+    const viewLink = document.createElement('a');
+    viewLink.className = 'btn-view';
+    viewLink.href = amazonSearchUrl(product.name);
+    viewLink.target = '_blank';
+    viewLink.rel = 'noopener noreferrer';
+    viewLink.textContent = 'View on Amazon';
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn-add-box';
+    addBtn.dataset.productId = product.id;
+    addBtn.addEventListener('click', () => toggleBox(product.id));
+
+    actions.appendChild(viewLink);
+    actions.appendChild(addBtn);
+
+    card.appendChild(icon);
+    card.appendChild(name);
+    card.appendChild(note);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  PRODUCTS.forEach((product) => {
+    productsGrid.appendChild(buildProductCard(product));
   });
-}
 
-// ===== Search filter =====
-const searchInput = document.getElementById('search-input');
-const noResultsEl = document.getElementById('no-results');
+  function syncProductButtons() {
+    productsGrid.querySelectorAll('.btn-add-box').forEach((btn) => {
+      const inBox = isInBox(btn.dataset.productId);
+      btn.textContent = inBox ? 'Added ✓' : 'Add to Box';
+      btn.classList.toggle('added', inBox);
+    });
+  }
 
-searchInput.addEventListener('input', () => {
-  const query = searchInput.value.trim().toLowerCase();
-  let visibleCount = 0;
+  // ===== Search filter =====
+  const searchInput = document.getElementById('search-input');
+  const noResultsEl = document.getElementById('no-results');
 
-  productsGrid.querySelectorAll('.product-card').forEach((card) => {
-    const matches = card.dataset.name.includes(query);
-    card.classList.toggle('hidden', !matches);
-    if (matches) visibleCount++;
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    productsGrid.querySelectorAll('.product-card').forEach((card) => {
+      const matches = card.dataset.name.includes(query);
+      card.classList.toggle('hidden', !matches);
+      if (matches) visibleCount++;
+    });
+
+    noResultsEl.classList.toggle('hidden', visibleCount !== 0);
   });
 
-  noResultsEl.classList.toggle('hidden', visibleCount !== 0);
-});
+  let wrapFeedbackTimer = null;
+  function showWrapFeedback() {
+    wrapFeedbackEl.classList.remove('hidden');
+    clearTimeout(wrapFeedbackTimer);
+    wrapFeedbackTimer = setTimeout(() => wrapFeedbackEl.classList.add('hidden'), 2600);
+  }
 
-let wrapFeedbackTimer = null;
-wrapGiftBtn.addEventListener('click', () => {
-  if (wrapGiftBtn.disabled) return;
-  wrapFeedbackEl.classList.remove('hidden');
-  clearTimeout(wrapFeedbackTimer);
-  wrapFeedbackTimer = setTimeout(() => wrapFeedbackEl.classList.add('hidden'), 2600);
-});
+  wrapGiftBtn.addEventListener('click', () => {
+    if (wrapGiftBtn.disabled) return;
+    if (window.GiftWrap) {
+      window.GiftWrap.open({
+        me,
+        initial: wrap,
+        treeUrl: `${homeUrl}#tree`,
+        onWrapped(newWrap) {
+          const previous = wrap;
+          wrap = newWrap;
+          return persistGift().catch((err) => {
+            wrap = previous;
+            throw err;
+          });
+        },
+      });
+    } else {
+      showWrapFeedback();
+    }
+  });
 
-renderBox();
-syncProductButtons();
+  window.addEventListener('giftwrap:done', showWrapFeedback);
+
+  renderBox();
+  syncProductButtons();
+});

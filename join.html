@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa — Join</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/join.css">
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="card-wrap">
+    <section class="card" id="join-card">
+      <h1 class="title title-sm" id="join-title">You're invited!</h1>
+      <p class="subtitle" id="join-subtitle">Loading your Secret Santa group&hellip;</p>
+
+      <div id="join-list" class="modal-list join-list hidden"></div>
+      <p id="join-error" class="exclusions-banner banner-error hidden"></p>
+
+      <button type="button" id="join-continue-btn" class="btn-primary hidden" disabled>Continue</button>
+    </section>
+  </main>
+
+  <script src="js/join.js"></script>
+</body>
+</html>

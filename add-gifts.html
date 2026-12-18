@@ -6,8 +6,9 @@
 <title>Secret Santa — Add Gifts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/add-gifts.css">
+<link rel="stylesheet" href="css/wrap.css">
 </head>
 <body>
 
@@ -54,7 +55,81 @@
 
   </main>
 
+  <!-- Gift-wrap customizer overlay -->
+  <div class="wrap-overlay" id="wrap-overlay">
+    <div class="wrap-modal">
+      <button type="button" class="wrap-close" id="wrap-close" aria-label="Close">&times;</button>
+
+      <div class="wrap-body">
+        <div class="wrap-preview-col">
+          <div class="wrap-box-stage">
+            <div class="wrap-box" id="wrap-box">
+              <div class="wrap-flap wrap-flap-top"></div>
+              <div class="wrap-flap wrap-flap-right"></div>
+              <div class="wrap-flap wrap-flap-bottom"></div>
+              <div class="wrap-flap wrap-flap-left"></div>
+              <div class="wrap-ribbon-v" id="wrap-ribbon-v"></div>
+              <div class="wrap-ribbon-h" id="wrap-ribbon-h"></div>
+              <div class="wrap-bow" id="wrap-bow">
+                <span class="bow-loop bow-loop-l"></span>
+                <span class="bow-loop bow-loop-r"></span>
+                <span class="bow-tail bow-tail-l"></span>
+                <span class="bow-tail bow-tail-r"></span>
+                <span class="bow-knot"></span>
+              </div>
+              <div class="wrap-tag" id="wrap-tag">
+                <p class="wrap-tag-from" id="wrap-tag-from"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap-options-col">
+          <div class="wrap-tabs" role="tablist">
+            <button type="button" class="wrap-tab active" data-tab="wrapper">Wrapper</button>
+            <button type="button" class="wrap-tab" data-tab="bow">Bow</button>
+            <button type="button" class="wrap-tab" data-tab="note">Note</button>
+          </div>
+
+          <div class="wrap-panels">
+            <div class="wrap-panel active" data-panel="wrapper">
+              <span class="wrap-mini-preview" id="pattern-mini-preview"></span>
+              <p class="wrap-panel-label">pattern</p>
+              <div class="pattern-grid" id="pattern-grid"></div>
+              <p class="wrap-panel-label">paper</p>
+              <div class="color-row" id="paper-color-row"></div>
+              <p class="wrap-panel-label">print</p>
+              <div class="color-row" id="print-color-row"></div>
+            </div>
+
+            <div class="wrap-panel" data-panel="bow">
+              <span class="wrap-mini-preview" id="bow-mini-preview"></span>
+              <p class="wrap-panel-label">tied with</p>
+              <div class="chip-row" id="bow-style-row"></div>
+              <p class="wrap-panel-label">twine</p>
+              <div class="color-row" id="bow-color-row"></div>
+            </div>
+
+            <div class="wrap-panel" data-panel="note">
+              <p class="wrap-panel-label">from</p>
+              <input type="text" id="note-from" class="wrap-input" maxlength="24" autocomplete="off">
+              <div class="note-preview-card">
+                <p class="note-preview-from" id="note-preview-from"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap-footer">
+        <button type="button" class="btn-confirm-wrap" id="confirm-wrap-btn" disabled>Wrap Your Gift</button>
+        <p class="wrap-done-note hidden" id="wrap-done-note">&#127873; Gift wrapped and ready to give!</p>
+      </div>
+    </div>
+  </div>
+
   <script src="js/shared.js"></script>
+  <script src="js/wrap.js"></script>
   <script src="js/add-gifts.js"></script>
 </body>
 </html>

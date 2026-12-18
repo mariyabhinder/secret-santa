@@ -1,0 +1,39 @@
+/* Join page: builds on styles.css's .card / .modal-option look */
+
+#join-card {
+  text-align: center;
+}
+
+.join-list {
+  text-align: left;
+  margin-top: 10px;
+  max-height: none;
+}
+
+.join-option.taken {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.join-option.taken:hover {
+  background: #f4f5f9;
+}
+
+.join-option-taken-label {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+#join-continue-btn {
+  margin-top: 18px;
+}
+
+.join-loading {
+  padding: 10px 0 2px;
+  color: var(--text-sub);
+  font-size: 14px;
+}

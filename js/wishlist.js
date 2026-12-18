@@ -53,174 +53,172 @@
   tick();
 })();
 
-// ===== Header: back to home, keeping the viewer's identity =====
-const backLink = document.getElementById('back-link');
-if (me) {
-  backLink.href = `home.html?me=${encodeURIComponent(me.id)}`;
-}
+SecretSanta.ready.then(async (ctx) => {
+  const { me, sessionCode, isOrganizerOnlyViewer, loadWishlist, saveWishlist } = ctx;
+  const { PRODUCTS, amazonSearchUrl } = SecretSanta;
 
-// ===== The wishlist: which product ids this viewer has added =====
-// PRODUCTS and amazonSearchUrl come from js/shared.js, shared with the add-gifts page.
-const wishlistKey = `secretSantaWishlist_${me ? me.id : 'guest'}`;
-
-function loadWishlist() {
-  try {
-    const raw = sessionStorage.getItem(wishlistKey);
-    if (raw) return JSON.parse(raw);
-  } catch (err) {
-    // fall through to empty wishlist
-  }
-  return [];
-}
-
-let wishlistItems = loadWishlist();
-
-function saveWishlist() {
-  sessionStorage.setItem(wishlistKey, JSON.stringify(wishlistItems));
-}
-
-function isInWishlist(id) {
-  return wishlistItems.includes(id);
-}
-
-function toggleWishlist(id) {
-  if (isInWishlist(id)) {
-    wishlistItems = wishlistItems.filter((itemId) => itemId !== id);
-  } else {
-    wishlistItems.push(id);
-  }
-  saveWishlist();
-  renderWishlistList();
-  syncProductButtons();
-}
-
-// ===== Render the left column: one rectangle row per added item =====
-const wishlistListEl = document.getElementById('wishlist-list');
-const wishlistCountEl = document.getElementById('wishlist-count');
-
-function renderWishlistList() {
-  wishlistListEl.innerHTML = '';
-  wishlistCountEl.textContent =
-    wishlistItems.length === 1 ? '1 item in your wishlist' : `${wishlistItems.length} items in your wishlist`;
-
-  if (wishlistItems.length === 0) {
-    const hint = document.createElement('p');
-    hint.id = 'wishlist-empty-hint';
-    hint.className = 'wishlist-empty-hint';
-    hint.textContent = 'Nothing added yet — add a gift idea!';
-    wishlistListEl.appendChild(hint);
+  if (isOrganizerOnlyViewer) {
+    window.location.href = `home.html${sessionCode ? `?session=${encodeURIComponent(sessionCode)}&me=organizer` : ''}`;
     return;
   }
 
-  wishlistItems.forEach((id) => {
-    const product = PRODUCTS.find((p) => p.id === id);
-    if (!product) return;
+  // ===== Header: back to home, keeping the viewer's identity =====
+  const backLink = document.getElementById('back-link');
+  if (me) {
+    backLink.href = `home.html?${sessionCode ? `session=${encodeURIComponent(sessionCode)}&` : ''}me=${encodeURIComponent(me.id)}`;
+  }
 
-    const row = document.createElement('div');
-    row.className = 'wishlist-row';
-    row.title = `Click to remove "${product.name}" from your wishlist`;
+  // ===== The wishlist: which product ids this viewer has added =====
+  const myId = me ? me.id : 'guest';
+  let wishlistItems = await loadWishlist(myId);
 
-    const icon = document.createElement('span');
-    icon.className = 'wishlist-row-icon';
+  function persistWishlist() {
+    saveWishlist(myId, wishlistItems);
+  }
+
+  function isInWishlist(id) {
+    return wishlistItems.includes(id);
+  }
+
+  function toggleWishlist(id) {
+    if (isInWishlist(id)) {
+      wishlistItems = wishlistItems.filter((itemId) => itemId !== id);
+    } else {
+      wishlistItems.push(id);
+    }
+    persistWishlist();
+    renderWishlistList();
+    syncProductButtons();
+  }
+
+  // ===== Render the left column: one rectangle row per added item =====
+  const wishlistListEl = document.getElementById('wishlist-list');
+  const wishlistCountEl = document.getElementById('wishlist-count');
+
+  function renderWishlistList() {
+    wishlistListEl.innerHTML = '';
+    wishlistCountEl.textContent =
+      wishlistItems.length === 1 ? '1 item in your wishlist' : `${wishlistItems.length} items in your wishlist`;
+
+    if (wishlistItems.length === 0) {
+      const hint = document.createElement('p');
+      hint.id = 'wishlist-empty-hint';
+      hint.className = 'wishlist-empty-hint';
+      hint.textContent = 'Nothing added yet — add a gift idea!';
+      wishlistListEl.appendChild(hint);
+      return;
+    }
+
+    wishlistItems.forEach((id) => {
+      const product = PRODUCTS.find((p) => p.id === id);
+      if (!product) return;
+
+      const row = document.createElement('div');
+      row.className = 'wishlist-row';
+      row.title = `Click to remove "${product.name}" from your wishlist`;
+
+      const icon = document.createElement('span');
+      icon.className = 'wishlist-row-icon';
+      icon.textContent = product.icon;
+
+      const name = document.createElement('span');
+      name.className = 'wishlist-row-name';
+      name.textContent = product.name;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'wishlist-row-remove';
+      removeBtn.textContent = '−';
+      removeBtn.setAttribute('aria-label', `Remove "${product.name}" from your wishlist`);
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWishlist(id);
+      });
+
+      row.appendChild(icon);
+      row.appendChild(name);
+      row.appendChild(removeBtn);
+      row.addEventListener('click', () => toggleWishlist(id));
+      wishlistListEl.appendChild(row);
+    });
+  }
+
+  // ===== Render the product cards =====
+  const productsGrid = document.getElementById('products-grid');
+
+  function buildProductCard(product) {
+    const card = document.createElement('article');
+    card.className = 'product-card';
+    card.dataset.name = product.name.toLowerCase();
+
+    const icon = document.createElement('div');
+    icon.className = 'product-icon';
     icon.textContent = product.icon;
 
-    const name = document.createElement('span');
-    name.className = 'wishlist-row-name';
+    const name = document.createElement('h4');
+    name.className = 'product-name';
     name.textContent = product.name;
 
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'wishlist-row-remove';
-    removeBtn.textContent = '−';
-    removeBtn.setAttribute('aria-label', `Remove "${product.name}" from your wishlist`);
-    removeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleWishlist(id);
+    const note = document.createElement('p');
+    note.className = 'product-note';
+    note.textContent = 'See current price on Amazon';
+
+    const actions = document.createElement('div');
+    actions.className = 'product-actions';
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn-add-box';
+    addBtn.dataset.productId = product.id;
+    addBtn.addEventListener('click', () => toggleWishlist(product.id));
+
+    const viewLink = document.createElement('a');
+    viewLink.className = 'btn-view';
+    viewLink.href = amazonSearchUrl(product.name);
+    viewLink.target = '_blank';
+    viewLink.rel = 'noopener noreferrer';
+    viewLink.textContent = 'View';
+
+    actions.appendChild(addBtn);
+    actions.appendChild(viewLink);
+
+    card.appendChild(icon);
+    card.appendChild(name);
+    card.appendChild(note);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  PRODUCTS.forEach((product) => {
+    productsGrid.appendChild(buildProductCard(product));
+  });
+
+  function syncProductButtons() {
+    productsGrid.querySelectorAll('.btn-add-box').forEach((btn) => {
+      const inWishlist = isInWishlist(btn.dataset.productId);
+      btn.textContent = inWishlist ? 'Added ✓' : 'Add';
+      btn.classList.toggle('added', inWishlist);
+    });
+  }
+
+  // ===== Search filter =====
+  const searchInput = document.getElementById('search-input');
+  const noResultsEl = document.getElementById('no-results');
+
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    productsGrid.querySelectorAll('.product-card').forEach((card) => {
+      const matches = card.dataset.name.includes(query);
+      card.classList.toggle('hidden', !matches);
+      if (matches) visibleCount++;
     });
 
-    row.appendChild(icon);
-    row.appendChild(name);
-    row.appendChild(removeBtn);
-    row.addEventListener('click', () => toggleWishlist(id));
-    wishlistListEl.appendChild(row);
+    noResultsEl.classList.toggle('hidden', visibleCount !== 0);
   });
-}
 
-// ===== Render the product cards =====
-const productsGrid = document.getElementById('products-grid');
-
-function buildProductCard(product) {
-  const card = document.createElement('article');
-  card.className = 'product-card';
-  card.dataset.name = product.name.toLowerCase();
-
-  const icon = document.createElement('div');
-  icon.className = 'product-icon';
-  icon.textContent = product.icon;
-
-  const name = document.createElement('h4');
-  name.className = 'product-name';
-  name.textContent = product.name;
-
-  const note = document.createElement('p');
-  note.className = 'product-note';
-  note.textContent = 'See current price on Amazon';
-
-  const actions = document.createElement('div');
-  actions.className = 'product-actions';
-
-  const addBtn = document.createElement('button');
-  addBtn.type = 'button';
-  addBtn.className = 'btn-add-box';
-  addBtn.dataset.productId = product.id;
-  addBtn.addEventListener('click', () => toggleWishlist(product.id));
-
-  const viewLink = document.createElement('a');
-  viewLink.className = 'btn-view';
-  viewLink.href = amazonSearchUrl(product.name);
-  viewLink.target = '_blank';
-  viewLink.rel = 'noopener noreferrer';
-  viewLink.textContent = 'View';
-
-  actions.appendChild(addBtn);
-  actions.appendChild(viewLink);
-
-  card.appendChild(icon);
-  card.appendChild(name);
-  card.appendChild(note);
-  card.appendChild(actions);
-
-  return card;
-}
-
-PRODUCTS.forEach((product) => {
-  productsGrid.appendChild(buildProductCard(product));
+  renderWishlistList();
+  syncProductButtons();
 });
-
-function syncProductButtons() {
-  productsGrid.querySelectorAll('.btn-add-box').forEach((btn) => {
-    const inWishlist = isInWishlist(btn.dataset.productId);
-    btn.textContent = inWishlist ? 'Added ✓' : 'Add';
-    btn.classList.toggle('added', inWishlist);
-  });
-}
-
-// ===== Search filter =====
-const searchInput = document.getElementById('search-input');
-const noResultsEl = document.getElementById('no-results');
-
-searchInput.addEventListener('input', () => {
-  const query = searchInput.value.trim().toLowerCase();
-  let visibleCount = 0;
-
-  productsGrid.querySelectorAll('.product-card').forEach((card) => {
-    const matches = card.dataset.name.includes(query);
-    card.classList.toggle('hidden', !matches);
-    if (matches) visibleCount++;
-  });
-
-  noResultsEl.classList.toggle('hidden', visibleCount !== 0);
-});
-
-renderWishlistList();
-syncProductButtons();

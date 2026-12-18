@@ -732,6 +732,8 @@ let enterMessageScreen = function () {};
   const continueBtn = document.getElementById('message-continue-btn');
 
   let userEditedMessage = false;
+  let backendSessionCode = null;
+  let backendCreateAttempted = false;
 
   backBtn.addEventListener('click', () => goToScreen(2));
 
@@ -739,24 +741,37 @@ let enterMessageScreen = function () {};
     userEditedMessage = true;
   });
 
-  function generateSessionCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous look-alikes
-    let code = '';
-    for (let i = 0; i < 8; i++) {
-      code += chars[Math.floor(Math.random() * chars.length)];
+  // Persists the group to the backend (names, exclusions, date, and a single
+  // shared draw assignment) so the invite link's join page has something
+  // real to show, and so every participant ends up with the same draw.
+  // Only ever created once per setup flow; re-entering this screen (e.g. via
+  // Back then Continue again) reuses the same code instead of making a
+  // second session.
+  async function ensureBackendSession() {
+    if (backendCreateAttempted) return backendSessionCode;
+    backendCreateAttempted = true;
+    try {
+      const res = await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          organizerName: appState.organizer,
+          role: appState.role,
+          eligible: appState.eligibleNames,
+          exclusions: appState.exclusions,
+          exchangeDate: appState.exchangeDate,
+        }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      backendSessionCode = data.code;
+    } catch (err) {
+      backendSessionCode = null;
     }
-    return code;
+    return backendSessionCode;
   }
 
-  function ensureSessionCode() {
-    if (!appState.sessionCode) {
-      appState.sessionCode = generateSessionCode();
-    }
-    return appState.sessionCode;
-  }
-
-  function buildInviteLink() {
-    const code = ensureSessionCode();
+  function buildInviteLink(code) {
     const basePath = window.location.pathname.replace(/[^/]*$/, '');
     return `${window.location.origin}${basePath}join.html?session=${code}`;
   }
@@ -820,15 +835,28 @@ let enterMessageScreen = function () {};
     appState.message = messageTextarea.value;
     appState.inviteLink = linkInput.value;
     sessionStorage.setItem('secretSantaSetup', JSON.stringify(appState));
-    window.location.href = 'home.html';
+
+    if (backendSessionCode) {
+      // The organizer is always identified as 'organizer'; home.js treats
+      // that as a non-participant view when the role is "Only Organize".
+      window.location.href = `home.html?session=${encodeURIComponent(backendSessionCode)}&me=organizer`;
+    } else {
+      window.location.href = 'home.html';
+    }
   });
 
-  enterMessageScreen = function () {
-    linkInput.value = buildInviteLink();
+  enterMessageScreen = async function () {
+    linkInput.value = 'Generating your link…';
+    copyLinkFeedback.classList.add('hidden');
+    copyMessageFeedback.classList.add('hidden');
+
+    const code = await ensureBackendSession();
+    linkInput.value = code
+      ? buildInviteLink(code)
+      : `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}home.html`;
+
     if (!userEditedMessage) {
       messageTextarea.value = buildDefaultMessage();
     }
-    copyLinkFeedback.classList.add('hidden');
-    copyMessageFeedback.classList.add('hidden');
   };
 })();
