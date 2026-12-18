@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Secret Santa · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <section id="login-view" class="card login-card">
+    <h1>Admin sign in</h1>
+    <form id="login-form" autocomplete="on">
+      <label>Username
+        <input id="username" name="username" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit" id="login-btn">Sign in</button>
+    </form>
+  </section>
+
+  <main id="dash-view" hidden>
+    <header class="dash-header">
+      <h1>Secret Santa dashboard</h1>
+      <div class="dash-actions">
+        <span id="updated" class="muted"></span>
+        <button type="button" id="refresh-btn" class="secondary">Refresh</button>
+        <button type="button" id="logout-btn" class="secondary">Sign out</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><span class="stat-label">Groups created</span><span class="stat-value" id="s-groups">–</span></div>
+      <div class="stat"><span class="stat-label">Unique organizers</span><span class="stat-value" id="s-organizers">–</span></div>
+      <div class="stat"><span class="stat-label">Participants</span><span class="stat-value" id="s-participants">–</span><span class="stat-sub" id="s-joined"></span></div>
+      <div class="stat"><span class="stat-label">Gifts created</span><span class="stat-value" id="s-gifts">–</span><span class="stat-sub" id="s-wrapped"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Groups</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Created</th>
+              <th>Organizer</th>
+              <th class="num">Participants</th>
+              <th class="num">Joined</th>
+              <th class="num">Gifts</th>
+              <th class="num">Wrapped</th>
+              <th>Exchange date</th>
+            </tr>
+          </thead>
+          <tbody id="groups-body"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="muted" hidden>No groups yet.</p>
+    </section>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
