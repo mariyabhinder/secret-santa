@@ -891,3 +891,121 @@ body.no-scroll {
     height: auto;
   }
 }
+
+/* ===== "Not in a group yet" landing ===== */
+body.no-group .page-layout,
+body.no-group .share-widget {
+  display: none !important;
+}
+
+.no-group-wrap {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+body.no-group {
+  overflow-y: auto;
+}
+
+.no-group-card {
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(24px, 4vh, 40px) clamp(20px, 4vw, 40px);
+}
+
+.no-group-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 36px);
+  margin: 0 0 8px;
+  color: var(--accent-red-deep);
+}
+
+.no-group-text {
+  margin: 0 auto 28px;
+  max-width: 480px;
+  color: var(--text-sub);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.no-group-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.no-group-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(243, 227, 195, 0.35);
+  border: 1px solid rgba(184, 135, 47, 0.2);
+}
+
+.no-group-option .box-icon {
+  font-size: 34px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.no-group-option .box-title {
+  margin: 0 0 4px;
+}
+
+.no-group-option .box-subtitle {
+  margin: 0;
+}
+
+.no-group-option .btn-create {
+  background: var(--accent-red);
+}
+
+.no-group-join {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.no-group-join .btn-box-action {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.no-group-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--text-main);
+  background: #fff;
+  border: 1px solid rgba(107, 97, 80, 0.3);
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+.no-group-input:focus {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 0 3px rgba(79, 125, 100, 0.15);
+}
+
+.no-group-error {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--accent-red);
+}
+
+@media (max-width: 600px) {
+  .no-group-options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -199,9 +199,28 @@
     }
   });
 
+  // A brand-new group can take up to ~60s to reach every Cloudflare region
+  // (KV is eventually consistent, and a miss is cached at the edge for ~60s).
+  // So someone opening the invite right after it's sent may briefly get a
+  // 404 — keep retrying for a while before calling the link bad.
+  async function loadSessionWithRetry() {
+    const deadline = Date.now() + 90000;
+    for (;;) {
+      try {
+        return await loadSession();
+      } catch (err) {
+        if (Date.now() >= deadline) throw err;
+        if (err.message === 'not_found') {
+          subtitleEl.textContent = 'Getting your Secret Santa group ready… this can take up to a minute for new groups.';
+        }
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+    }
+  }
+
   (async function start() {
     try {
-      session = await loadSession();
+      session = await loadSessionWithRetry();
     } catch (err) {
       if (err.message === 'not_found') {
         showFatalError("We couldn't find this Secret Santa group. Ask your organizer for a fresh invite link.");

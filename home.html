@@ -13,6 +13,34 @@
 
   <canvas id="snow-canvas"></canvas>
 
+  <!-- Shown instead of the dashboard when this visitor isn't in a group yet -->
+  <main class="no-group-wrap hidden" id="no-group">
+    <section class="info-box accent-red no-group-card">
+      <h1 class="no-group-title">Welcome to Secret Santa</h1>
+      <p class="no-group-text">You're not part of a group yet. Start your own, or join one with the invite link your organizer sent you.</p>
+
+      <div class="no-group-options">
+        <div class="no-group-option">
+          <span class="box-icon" aria-hidden="true">&#127876;</span>
+          <h2 class="box-title">Create a group</h2>
+          <p class="box-subtitle">Organize a gift exchange and invite your friends.</p>
+          <a class="btn-box-action btn-create" href="index.html">Create a Group</a>
+        </div>
+
+        <div class="no-group-option">
+          <span class="box-icon" aria-hidden="true">&#128140;</span>
+          <h2 class="box-title">Join a group</h2>
+          <p class="box-subtitle">Paste your invite link or group code.</p>
+          <form class="no-group-join" id="no-group-join-form" novalidate>
+            <input type="text" id="no-group-join-input" class="no-group-input" placeholder="Invite link or code" aria-label="Invite link or group code" autocomplete="off">
+            <button type="submit" class="btn-box-action">Join</button>
+          </form>
+          <p class="no-group-error hidden" id="no-group-join-error">That doesn't look like a valid invite link.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <div class="page-layout">
   <main class="home-wrap">
     <div class="boxes-grid">

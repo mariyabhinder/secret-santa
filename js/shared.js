@@ -144,21 +144,122 @@ const SecretSanta = {
 };
 window.SecretSanta = SecretSanta;
 
+// The group this browser last opened, so visiting the bare home page takes
+// you back to it instead of a blank dashboard.
+const LAST_GROUP_KEY = 'secretSantaLastGroup';
+
+function loadLastGroup() {
+  try {
+    const g = JSON.parse(localStorage.getItem(LAST_GROUP_KEY) || 'null');
+    if (g && g.session && g.me) return g;
+  } catch (err) {
+    // ignore
+  }
+  return null;
+}
+
+function rememberGroup(session, meId) {
+  try {
+    localStorage.setItem(LAST_GROUP_KEY, JSON.stringify({ session, me: meId }));
+    localStorage.setItem(`secretSantaMe_${session}`, meId);
+  } catch (err) {
+    // ignore
+  }
+}
+
+function forgetGroup(session) {
+  try {
+    const g = loadLastGroup();
+    if (g && g.session === session) localStorage.removeItem(LAST_GROUP_KEY);
+    localStorage.removeItem(`secretSantaMe_${session}`);
+  } catch (err) {
+    // ignore
+  }
+}
+
+// Pulls a group code out of whatever was pasted: a full invite link
+// (…/join.html?session=<code>) or the bare code itself.
+function parseGroupCode(input) {
+  const text = String(input || '').trim();
+  if (!text) return null;
+  const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  try {
+    const url = new URL(text);
+    const fromParam = url.searchParams.get('session');
+    if (fromParam && uuid.test(fromParam)) return fromParam.match(uuid)[0];
+  } catch (err) {
+    // not a URL; try the raw text below
+  }
+  const m = text.match(uuid);
+  return m ? m[0] : null;
+}
+
+// Not in any group: on the home page show "Create or join"; on the other
+// pages (wishlist, add gifts) there's nothing to show, so go home.
+function showNoGroup() {
+  const panel = document.getElementById('no-group');
+  if (!panel) {
+    window.location.href = 'home.html';
+    return;
+  }
+  document.body.classList.add('no-group');
+  panel.classList.remove('hidden');
+
+  const form = document.getElementById('no-group-join-form');
+  const input = document.getElementById('no-group-join-input');
+  const errorEl = document.getElementById('no-group-join-error');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = parseGroupCode(input.value);
+    if (!code) {
+      errorEl.classList.remove('hidden');
+      input.focus();
+      return;
+    }
+    errorEl.classList.add('hidden');
+    window.location.href = `join.html?session=${encodeURIComponent(code)}`;
+  });
+  input.addEventListener('input', () => errorEl.classList.add('hidden'));
+}
+
 SecretSanta.ready = (async function bootstrap() {
   let setup;
   let remote = null;
 
+  if (!sessionCode) {
+    const last = loadLastGroup();
+    if (last) {
+      window.location.href = `home.html?session=${encodeURIComponent(last.session)}&me=${encodeURIComponent(last.me)}`;
+      return new Promise(() => {});
+    }
+    // An organizer who just finished setup without a backend (local dev)
+    // still gets their local preview; everyone else is asked to create/join.
+    if (!loadLocalSetup()) {
+      showNoGroup();
+      return new Promise(() => {});
+    }
+  }
+
   if (sessionCode) {
-    try {
-      remote = await fetchJSON(`/api/session/${encodeURIComponent(sessionCode)}`);
-    } catch (err) {
-      remote = null;
+    // Retry briefly: a just-created group may not have reached this
+    // Cloudflare region yet (KV is eventually consistent, ~60s).
+    const deadline = Date.now() + 90000;
+    for (;;) {
+      try {
+        remote = await fetchJSON(`/api/session/${encodeURIComponent(sessionCode)}`);
+        break;
+      } catch (err) {
+        remote = null;
+        if (Date.now() >= deadline) break;
+        await new Promise((r) => setTimeout(r, 4000));
+      }
     }
 
     if (!remote) {
       // A session code is in the URL but the server doesn't recognize it
       // (bad link, or no backend reachable) — nothing to show here.
-      window.location.href = 'index.html';
+      forgetGroup(sessionCode);
+      window.location.href = 'home.html';
       return new Promise(() => {}); // never resolves; we're navigating away
     }
   }
@@ -196,6 +297,8 @@ SecretSanta.ready = (async function bootstrap() {
     window.location.href = `join.html?session=${encodeURIComponent(sessionCode)}`;
     return new Promise(() => {});
   }
+
+  if (remote) rememberGroup(sessionCode, meParam);
 
   let myDrawId = null;
   let myDrawName = 'a fellow Santa';
