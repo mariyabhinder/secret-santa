@@ -1,0 +1,4 @@
+# Always check for a newer copy of pages, scripts and styles, so a deploy
+# shows up on the next page load instead of after the browser cache expires.
+/*
+  Cache-Control: no-cache
