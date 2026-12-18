@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="scene">
+    <!-- String lights -->
+    <div class="lights-row">
+      <svg class="lights-svg" viewBox="0 0 1600 120" preserveAspectRatio="none">
+        <path class="lights-wire" d="M0,20 Q 100,90 200,30 T 400,30 T 600,30 T 800,30 T 1000,30 T 1200,30 T 1400,30 T 1600,30" />
+      </svg>
+      <div class="bulbs" id="bulbs"></div>
+    </div>
+
+    <!-- Christmas tree -->
+    <div class="tree">
+      <div class="tree-star">&#10022;</div>
+      <div class="tree-tier tier-1"></div>
+      <div class="tree-tier tier-2"></div>
+      <div class="tree-tier tier-3"></div>
+      <div class="tree-trunk"></div>
+      <div class="tree-lights">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Snowman -->
+    <div class="snowman">
+      <div class="snowman-hat"></div>
+      <div class="snowman-hat-brim"></div>
+      <div class="snowman-head">
+        <div class="snowman-eye eye-l"></div>
+        <div class="snowman-eye eye-r"></div>
+        <div class="snowman-nose"></div>
+        <div class="snowman-mouth"></div>
+      </div>
+      <div class="snowman-scarf"></div>
+      <div class="snowman-body">
+        <div class="btn b1"></div>
+        <div class="btn b2"></div>
+        <div class="btn b3"></div>
+      </div>
+      <div class="snowman-arm arm-l"></div>
+      <div class="snowman-arm arm-r"></div>
+    </div>
+
+    <!-- Gifts -->
+    <div class="gifts">
+      <div class="gift gift-1"><div class="ribbon-v"></div><div class="ribbon-h"></div><div class="bow">&#127872;</div></div>
+      <div class="gift gift-2"><div class="ribbon-v"></div><div class="ribbon-h"></div><div class="bow">&#127872;</div></div>
+      <div class="gift gift-3"><div class="ribbon-v"></div><div class="ribbon-h"></div><div class="bow">&#127872;</div></div>
+    </div>
+
+    <div class="ground-snow"></div>
+  </div>
+
+  <!-- Main card -->
+  <main class="card-wrap">
+    <div class="screens-viewport">
+      <div class="screens-track" id="screens-track">
+
+        <!-- Screen 1: name + role + participants -->
+        <section class="card screen" id="screen-setup">
+          <h1 class="title">Secret Santa</h1>
+          <p class="subtitle">Let's get the gifting started</p>
+
+          <div class="field">
+            <svg class="santa-hat" viewBox="0 0 70 62" aria-hidden="true">
+              <defs>
+                <linearGradient id="hatRed-main" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e8564f"/>
+                  <stop offset="55%" stop-color="#c73f3f"/>
+                  <stop offset="100%" stop-color="#a62f32"/>
+                </linearGradient>
+                <radialGradient id="pomShade-main" cx="35%" cy="30%" r="75%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#e6e9ef"/>
+                </radialGradient>
+                <linearGradient id="furShade-main" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#e9ecf2"/>
+                </linearGradient>
+              </defs>
+              <path d="M9,34 C3,16 16,1 32,2 C43,3 51,9 54,17 C57,25 51,29 43,33 C34,38 24,44 15,47 C9,49 6,44 9,34 Z" fill="url(#hatRed-main)"/>
+              <path d="M32,2 C43,3 51,9 54,17 C56,22 53,26 47,29" fill="none" stroke="#f5938d" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+              <circle cx="54" cy="16" r="9" fill="url(#pomShade-main)" stroke="#d8dce3" stroke-width="0.6"/>
+              <path d="M2,38 Q2,29 13,29 L24,29 Q35,29 35,38 Q35,47 24,47 L13,47 Q2,47 2,38 Z" fill="url(#furShade-main)" stroke="#dde1e8" stroke-width="0.6"/>
+              <circle cx="7" cy="30" r="4.2" fill="#ffffff"/>
+              <circle cx="14" cy="29" r="4.6" fill="#ffffff"/>
+              <circle cx="21" cy="29" r="4.6" fill="#ffffff"/>
+              <circle cx="28" cy="29.5" r="4.4" fill="#ffffff"/>
+            </svg>
+            <input type="text" id="user-name" class="input" placeholder="Enter your name" autocomplete="off">
+          </div>
+
+          <div class="role-group" role="group" aria-label="Choose your role">
+            <label class="checkbox-row">
+              <input type="checkbox" id="role-both" name="role" value="organize-participate">
+              <span class="checkbox-box"></span>
+              <span class="checkbox-label">Organize &amp; Participate</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="role-organize" name="role" value="organize-only">
+              <span class="checkbox-box"></span>
+              <span class="checkbox-label">Only Organize</span>
+            </label>
+          </div>
+
+          <button id="add-names-btn" class="btn-primary" disabled>Add Names</button>
+
+          <div id="names-section" class="names-section hidden">
+            <div id="names-list" class="names-list"></div>
+            <button id="add-more-btn" class="btn-secondary">+ Add More Names</button>
+            <button id="continue-btn" class="btn-primary">Continue</button>
+          </div>
+        </section>
+
+        <!-- Screen 2: exclusions -->
+        <section class="card screen" id="screen-exclusions">
+          <button type="button" id="back-to-setup-btn" class="btn-link">&larr; Back</button>
+          <h1 class="title title-sm">Set exclusions</h1>
+          <p class="subtitle">Would you like to set exclusions before the draw?</p>
+
+          <div class="role-group" role="group" aria-label="Set exclusions choice">
+            <label class="checkbox-row">
+              <input type="checkbox" id="exclusions-yes" name="exclusions-choice">
+              <span class="checkbox-box"></span>
+              <span class="checkbox-label">Yes, set exclusions</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="exclusions-no" name="exclusions-choice">
+              <span class="checkbox-box"></span>
+              <span class="checkbox-label">No</span>
+            </label>
+          </div>
+
+          <button id="exclusions-continue-btn" class="btn-primary" disabled>Continue</button>
+
+          <div id="exclusions-table-wrap" class="exclusions-table-wrap">
+            <p class="exclusions-help">An exclusion indicates which name someone may not draw.</p>
+            <div id="exclusions-list" class="exclusions-list"></div>
+            <p id="exclusions-banner" class="exclusions-banner hidden"></p>
+            <button id="exclusions-save-btn" class="btn-primary">Save &amp; Continue</button>
+          </div>
+        </section>
+
+        <!-- Screen 3: gift exchange date -->
+        <section class="card screen" id="screen-date">
+          <button type="button" id="back-to-exclusions-btn" class="btn-link">&larr; Back</button>
+          <h1 class="title title-sm">Pick a date</h1>
+          <p class="subtitle">When would you like to exchange gifts?</p>
+
+          <div class="calendar" id="calendar">
+            <div class="calendar-header">
+              <button type="button" id="cal-prev" class="calendar-nav" aria-label="Previous month">&#8249;</button>
+              <span id="cal-month-label" class="calendar-month-label"></span>
+              <button type="button" id="cal-next" class="calendar-nav" aria-label="Next month">&#8250;</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="calendar-grid" id="cal-grid"></div>
+          </div>
+
+          <p id="date-selected-label" class="date-selected-label hidden"></p>
+
+          <button id="date-continue-btn" class="btn-primary" disabled>Continue</button>
+        </section>
+
+        <!-- Screen 4: invitation message -->
+        <section class="card screen" id="screen-message">
+          <button type="button" id="back-to-date-btn" class="btn-link">&larr; Back</button>
+          <h1 class="title title-sm">Add your message</h1>
+          <p class="subtitle">This goes out together with your invite link.</p>
+
+          <div class="field">
+            <textarea id="invite-message" class="input textarea" rows="11"></textarea>
+          </div>
+
+          <p class="link-label">Open this link</p>
+          <div class="link-row">
+            <input type="text" id="invite-link" class="input link-input" readonly aria-label="Invitation link">
+            <button type="button" id="copy-link-btn" class="btn-copy" aria-label="Copy link">Copy</button>
+          </div>
+          <p id="copy-link-feedback" class="copy-feedback hidden">Link copied!</p>
+
+          <button type="button" id="copy-message-btn" class="btn-secondary">Copy message + link</button>
+          <p id="copy-message-feedback" class="copy-feedback hidden">Message and link copied!</p>
+
+          <button id="message-continue-btn" class="btn-primary">Go to home page</button>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Exclusion picker modal -->
+  <div class="modal-overlay hidden" id="exclusion-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Name won't draw</h2>
+      <div class="modal-list" id="modal-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn-primary modal-save-btn" id="modal-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

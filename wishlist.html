@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa — Your Wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/wishlist.css">
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <a href="home.html" class="back-link" id="back-link">&larr; Back to home</a>
+
+  <main class="page-wrap">
+
+    <section class="left-col">
+      <div class="header-block">
+        <p class="wishlist-label">Your Wishlist</p>
+        <p class="wishlist-sub" id="wishlist-count">0 items in your wishlist</p>
+      </div>
+
+      <div class="wishlist-list" id="wishlist-list">
+        <p class="wishlist-empty-hint" id="wishlist-empty-hint">Nothing added yet &mdash; add a gift idea!</p>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="right-col-scroll">
+        <div class="search-row">
+          <input type="text" id="search-input" class="search-input" placeholder="Search gift ideas&hellip;" autocomplete="off">
+        </div>
+
+        <p class="source-note">
+          Real, well-known gift picks &mdash; "View" opens a live Amazon search for each item
+          (Amazon blocks automated fetching, so exact photos/prices aren't pulled in here &mdash; check the listing for current pricing).
+        </p>
+
+        <div class="products-grid" id="products-grid"></div>
+        <p class="no-results hidden" id="no-results">No gift ideas match your search.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/shared.js"></script>
+  <script src="js/wishlist.js"></script>
+</body>
+</html>

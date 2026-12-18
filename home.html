@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="home-wrap">
+    <p class="event-sentence" id="event-sentence">Our Secret Santa gift exchange date is coming soon &mdash; stay tuned!</p>
+
+    <div class="boxes-grid">
+
+      <section class="info-box uniform-box draw-box accent-red" id="draw-box">
+        <h2 class="draw-title" id="draw-title">Draw your name</h2>
+        <p class="draw-hint" id="draw-hint">Tap the envelope to see who you're gifting this year.</p>
+        <div class="envelope-spacer" id="envelope-spacer">
+          <button type="button" class="envelope" id="envelope" aria-label="Draw your name">
+            <span class="envelope-back"></span>
+            <span class="envelope-paper" id="envelope-paper">
+              <span class="paper-name" id="paper-name"></span>
+            </span>
+            <span class="envelope-pouch"></span>
+            <span class="envelope-flap" id="envelope-flap">
+              <span class="envelope-seal">S</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section class="info-box uniform-box countdown-box accent-green">
+        <h3 class="box-title">Countdown to the big day</h3>
+        <div class="box-body">
+          <p class="countdown-value" id="countdown-value">&mdash;</p>
+          <p class="box-text" id="countdown-label"></p>
+        </div>
+      </section>
+
+      <section class="info-box uniform-box participants-box accent-green">
+        <h3 class="box-title">Participants</h3>
+        <div class="box-body">
+          <ul class="participants-list" id="participants-list"></ul>
+        </div>
+      </section>
+
+      <section class="info-box uniform-box gift-box accent-red">
+        <h3 class="box-title" id="gift-box-title">Your Match's Gift</h3>
+        <p class="box-subtitle">Make a gift for your drawn name.</p>
+        <div class="box-body">
+          <span class="box-icon" aria-hidden="true">&#127873;</span>
+          <a class="btn-box-action" id="gift-box-link" href="add-gifts.html">Make a Gift</a>
+        </div>
+      </section>
+
+      <section class="info-box uniform-box wishlist-box accent-green">
+        <h3 class="box-title">Your Wishlist</h3>
+        <p class="box-subtitle">Add items to your wishlist.</p>
+        <div class="box-body">
+          <span class="box-icon" id="wishlist-box-icon" aria-hidden="true">&#128221;</span>
+          <ul class="wishlist-preview-list" id="wishlist-preview-list"></ul>
+          <a class="btn-box-action" id="wishlist-box-link" href="wishlist.html">Edit My Wishlist</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="envelope-overlay" id="envelope-overlay"></div>
+  <p class="overlay-label" id="overlay-label">Your drawn name is</p>
+
+  <script src="js/shared.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

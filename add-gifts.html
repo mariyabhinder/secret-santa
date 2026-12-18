@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa — Add Gifts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/add-gifts.css">
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <a href="home.html" class="back-link" id="back-link">&larr; Back to home</a>
+
+  <main class="page-wrap">
+
+    <section class="left-col">
+      <div class="header-block">
+        <p class="add-gifts-label">Add gifts for</p>
+        <div class="drawn-name-box" id="drawn-name-box">&hellip;</div>
+      </div>
+
+      <div class="box-area">
+        <p class="box-count" id="box-count">0 gifts in the box</p>
+        <div class="cardboard-box">
+          <img src="images/open-box.png" alt="Open cardboard gift box" class="box-photo">
+          <div class="box-inside" id="box-inside">
+            <p class="box-empty-hint" id="box-empty-hint">Empty for now &mdash; add a gift!</p>
+          </div>
+        </div>
+        <button type="button" class="btn-wrap-gift" id="wrap-gift-btn" disabled>Wrap Your Gift</button>
+        <p class="wrap-feedback hidden" id="wrap-feedback">&#127873; Gift wrapped and ready to give!</p>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="right-col-scroll">
+        <div class="search-row">
+          <input type="text" id="search-input" class="search-input" placeholder="Search gift ideas&hellip;" autocomplete="off">
+        </div>
+
+        <p class="source-note">
+          Real, well-known gift picks &mdash; "View on Amazon" opens a live Amazon search for each item
+          (Amazon blocks automated fetching, so exact photos/prices aren't pulled in here &mdash; check the listing for current pricing).
+        </p>
+
+        <div class="products-grid" id="products-grid"></div>
+        <p class="no-results hidden" id="no-results">No gift ideas match your search.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/shared.js"></script>
+  <script src="js/add-gifts.js"></script>
+</body>
+</html>
