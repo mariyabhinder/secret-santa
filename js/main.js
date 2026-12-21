@@ -11,20 +11,25 @@
 
   function makeFlakes() {
     const count = Math.round((canvas.width * canvas.height) / 18000);
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 2.2 + 1,
-      speedY: Math.random() * 0.6 + 0.3,
-      speedX: Math.random() * 0.4 - 0.2,
-      drift: Math.random() * Math.PI * 2,
-    }));
+    flakes = Array.from({ length: count }, () => {
+      // z = depth: near flakes are bigger, brighter and fall faster (parallax)
+      const z = Math.random() ** 1.6;
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 0.7 + z * 2.8,
+        a: 0.35 + z * 0.6,
+        speedY: 0.25 + z * 0.9,
+        speedX: Math.random() * 0.4 - 0.2,
+        drift: Math.random() * Math.PI * 2,
+      };
+    });
   }
 
   function tick() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
     for (const f of flakes) {
+      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
       f.drift += 0.01;
       f.y += f.speedY;
       f.x += f.speedX + Math.sin(f.drift) * 0.3;
@@ -51,26 +56,6 @@
   resize();
   makeFlakes();
   tick();
-})();
-
-// ===== String light bulbs =====
-(function initBulbs() {
-  const container = document.getElementById('bulbs');
-  const colors = ['#c97b7b', '#7fa98f', '#e8c074', '#9fb8d9'];
-  const count = 26;
-
-  for (let i = 0; i < count; i++) {
-    const bulb = document.createElement('span');
-    bulb.className = 'bulb';
-    const pct = (i / (count - 1)) * 100;
-    const wobble = Math.sin((i / count) * Math.PI * 4) * 14;
-    bulb.style.left = pct + '%';
-    bulb.style.top = (28 + wobble) + 'px';
-    bulb.style.background = colors[i % colors.length];
-    bulb.style.color = colors[i % colors.length];
-    bulb.style.animationDelay = (i * 0.15) + 's';
-    container.appendChild(bulb);
-  }
 })();
 
 // ===== Shared app state across screens =====

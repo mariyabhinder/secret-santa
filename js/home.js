@@ -1,4 +1,4 @@
-// ===== Falling snow (canvas), tuned for the cream background =====
+// ===== Falling snow (canvas), tuned for the blush background =====
 (function initSnow() {
   const canvas = document.getElementById('snow-canvas');
   const ctx = canvas.getContext('2d');
@@ -23,7 +23,7 @@
 
   function tick() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(140, 150, 170, 0.45)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
     for (const f of flakes) {
       f.drift += 0.01;
       f.y += f.speedY;
@@ -154,8 +154,9 @@ SecretSanta.ready.then(async (ctx) => {
       const [w, h] = SIZES[index % SIZES.length];
       const giftEl = document.createElement('div');
       giftEl.className = 'tree-gift';
-      giftEl.style.setProperty('--w', `${w}px`);
-      giftEl.style.setProperty('--h', `${h}px`);
+      // --gs (set on the gifts row by fitGifts) shrinks every gift together.
+      giftEl.style.setProperty('--w', `calc(${w}px * var(--gs, 1))`);
+      giftEl.style.setProperty('--h', `calc(${h}px * var(--gs, 1))`);
       giftEl.style.animationDelay = `${Math.min(index, 12) * 0.08}s`;
 
       const from = (g.from || '').trim() || 'Secret Santa';
@@ -205,6 +206,33 @@ SecretSanta.ready.then(async (ctx) => {
       return giftEl;
     }
 
+    // The tree column never scrolls, so shrink the gifts step by step until
+    // the pile in front of the tree base is at most 40% of the tree's height.
+    // On phones the page scrolls, so only trim big piles a little.
+    const GIFT_SCALES = [1, 0.85, 0.72, 0.62, 0.52, 0.44, 0.38];
+    const sceneEl = giftsEl.parentElement;
+    function fitGifts() {
+      const count = giftsEl.children.length;
+      if (window.matchMedia('(max-width: 860px)').matches) {
+        giftsEl.style.setProperty('--gs', count > 8 ? '0.8' : '1');
+        return;
+      }
+      const room = sceneEl.clientHeight * 0.4;
+      if (!room) {
+        giftsEl.style.setProperty('--gs', '1'); // column hidden: nothing to measure
+        return;
+      }
+      for (const s of GIFT_SCALES) {
+        giftsEl.style.setProperty('--gs', String(s));
+        if (giftsEl.offsetHeight <= room) break;
+      }
+    }
+    let fitTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitGifts, 120);
+    });
+
     function render(gifts) {
       const json = JSON.stringify(gifts);
       if (json === lastJson) return;
@@ -212,6 +240,7 @@ SecretSanta.ready.then(async (ctx) => {
 
       giftsEl.innerHTML = '';
       gifts.forEach((g, i) => giftsEl.appendChild(buildGift(g, i)));
+      fitGifts();
 
       const total = eligible.length;
       subtitleEl.textContent = gifts.length
@@ -281,8 +310,92 @@ SecretSanta.ready.then(async (ctx) => {
 
     li.appendChild(nameEl);
     li.appendChild(iconsEl);
+
+    // Anyone can open a participant's wishlist; your own row says "(you)".
+    const isMe = me && p.id === me.id;
+    if (isMe) {
+      const youTag = document.createElement('span');
+      youTag.className = 'participant-you';
+      youTag.textContent = ' (you)';
+      nameEl.appendChild(youTag);
+    }
+    li.classList.add('is-clickable');
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.setAttribute('aria-label', isMe ? 'View your wishlist' : `View ${p.name}'s wishlist`);
+    li.addEventListener('click', () => openWishlistDialog(p));
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openWishlistDialog(p);
+      }
+    });
     listEl.appendChild(li);
   });
+
+  // ===== Wishlist viewer dialog =====
+  function openWishlistDialog(person) {
+    const dialog = document.getElementById('wishlist-dialog');
+    const titleEl = document.getElementById('wishlist-dialog-title');
+    const subEl = document.getElementById('wishlist-dialog-sub');
+    const itemsEl = document.getElementById('wishlist-dialog-list');
+    const editLink = document.getElementById('wishlist-dialog-edit');
+    const isMe = me && person.id === me.id;
+    const items = (allWishlists[person.id] || [])
+      .map((id) => PRODUCTS.find((prod) => prod.id === id))
+      .filter(Boolean);
+
+    titleEl.textContent = isMe ? 'Your Wishlist' : `${person.name}'s Wishlist`;
+    if (items.length) {
+      subEl.textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
+    } else {
+      subEl.textContent = isMe ? "You haven't added anything yet." : `${person.name} hasn't added anything yet.`;
+    }
+
+    itemsEl.innerHTML = '';
+    items.forEach((product) => {
+      const li = document.createElement('li');
+      li.className = 'wishlist-item-row';
+
+      const icon = document.createElement('span');
+      icon.className = 'wishlist-item-icon';
+      icon.textContent = product.icon;
+
+      const name = document.createElement('span');
+      name.className = 'wishlist-item-name';
+      name.textContent = product.name;
+
+      const view = document.createElement('a');
+      view.className = 'wishlist-dialog-view';
+      view.href = SecretSanta.amazonSearchUrl(product.name);
+      view.target = '_blank';
+      view.rel = 'noopener noreferrer';
+      view.textContent = 'View';
+
+      li.appendChild(icon);
+      li.appendChild(name);
+      li.appendChild(view);
+      itemsEl.appendChild(li);
+    });
+
+    editLink.classList.toggle('hidden', !isMe);
+    if (isMe) {
+      editLink.href = `wishlist.html?${sessionCode ? `session=${encodeURIComponent(sessionCode)}&` : ''}me=${encodeURIComponent(me.id)}`;
+    }
+
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  (function initWishlistDialog() {
+    const dialog = document.getElementById('wishlist-dialog');
+    const close = () => (typeof dialog.close === 'function' ? dialog.close() : dialog.removeAttribute('open'));
+    document.getElementById('wishlist-dialog-close').addEventListener('click', close);
+    // Clicking the dimmed backdrop (outside the card) closes it.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+  })();
 
   // ===== Countdown: exact number of days left to the selected date =====
   (function initCountdown() {
@@ -402,112 +515,124 @@ SecretSanta.ready.then(async (ctx) => {
   }
   syncRevealUI();
 
-  // ===== Envelope: position, open/close, shuffle reveal =====
+  // ===== Envelope: grow to centre, open flap, letter out; reverse on close =====
+  // Every step is driven by timers we own (not transitionend), so a close
+  // can interrupt any step and always rewinds cleanly from where it is.
   const envelope = document.getElementById('envelope');
-  const spacer = document.getElementById('envelope-spacer');
+  const slot = document.getElementById('envelope-slot');
   const overlay = document.getElementById('envelope-overlay');
   const overlayLabel = document.getElementById('overlay-label');
   const paperNameEl = document.getElementById('paper-name');
 
-  let state = 'closed-small'; // closed-small | big-closed | big-open
+  const GROW_MS = 650;
+  const SHRINK_MS = 600;
+
+  let state = 'small'; // small | growing | big | opening | open | closing
+  let timers = [];
   let shuffleTimer = null;
+  let big = null; // the fixed, centred rect the envelope is laid out in while enlarged
 
-  function rectOf(el) {
-    const r = el.getBoundingClientRect();
-    return { top: r.top, left: r.left, width: r.width, height: r.height };
+  function later(fn, ms) {
+    timers.push(setTimeout(fn, ms));
   }
 
-  function applyFixedRect(rect, animate) {
-    envelope.style.transition = animate
-      ? 'top 0.6s cubic-bezier(0.65,0,0.35,1), left 0.6s cubic-bezier(0.65,0,0.35,1), width 0.6s cubic-bezier(0.65,0,0.35,1), height 0.6s cubic-bezier(0.65,0,0.35,1)'
-      : 'none';
-    envelope.style.position = 'fixed';
-    envelope.style.top = rect.top + 'px';
-    envelope.style.left = rect.left + 'px';
-    envelope.style.width = rect.width + 'px';
-    envelope.style.height = rect.height + 'px';
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
   }
 
-  function restoreToSpacer() {
-    envelope.style.transition = 'none';
-    envelope.style.position = '';
-    envelope.style.top = '';
-    envelope.style.left = '';
-    envelope.style.width = '';
-    envelope.style.height = '';
+  function stopShuffle() {
+    if (shuffleTimer) {
+      clearTimeout(shuffleTimer);
+      shuffleTimer = null;
+    }
+  }
+
+  function setLabel(text) {
+    if (text) {
+      overlayLabel.textContent = text;
+      overlayLabel.classList.add('visible');
+    } else {
+      overlayLabel.classList.remove('visible');
+    }
   }
 
   function bigRect() {
-    const w = Math.min(340, window.innerWidth * 0.82);
-    const h = w * 0.678;
+    // The letter rises about one envelope-height above the envelope, so the
+    // size is capped by the viewport height too, and the envelope sits a
+    // little below centre to keep the whole composition on screen.
+    const w = Math.min(380, window.innerWidth * 0.84, ((window.innerHeight * 0.86) / 2.1) * 1.5);
+    const h = w / 1.5;
     return {
-      top: window.innerHeight / 2 - h / 2,
+      top: window.innerHeight / 2 - h / 2 + h * 0.36,
       left: window.innerWidth / 2 - w / 2,
       width: w,
       height: h,
     };
   }
 
-  function onceTransitionEnd(el, prop, cb) {
-    function handler(e) {
-      if (e.propertyName !== prop) return;
-      el.removeEventListener('transitionend', handler);
-      cb();
-    }
-    el.addEventListener('transitionend', handler);
+  function placeFixed(r) {
+    envelope.style.position = 'fixed';
+    envelope.style.top = r.top + 'px';
+    envelope.style.left = r.left + 'px';
+    envelope.style.width = r.width + 'px';
+    envelope.style.height = r.height + 'px';
   }
 
-  function openOverlay() {
-    state = 'big-closed';
+  // The transform that makes the big fixed envelope cover rect r exactly.
+  function transformTo(r) {
+    const k = r.width / big.width;
+    const dx = r.left + r.width / 2 - (big.left + big.width / 2);
+    const dy = r.top + r.height / 2 - (big.top + big.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${k})`;
+  }
+
+  function setTransform(t, ms) {
+    envelope.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.65, 0, 0.35, 1)` : 'none';
+    envelope.style.transform = t;
+  }
+
+  function grow() {
+    state = 'growing';
+    const from = envelope.getBoundingClientRect();
+    big = bigRect();
     overlay.classList.add('active');
     document.body.classList.add('no-scroll');
-    overlayLabel.classList.add('visible');
 
-    // FLIP: measure its live on-screen spot first, then move it to <body> so
-    // it escapes .home-wrap's own stacking context (otherwise its z-index only
-    // wins locally and it ends up painted behind the overlay, invisible), lock
-    // it to that exact spot with no jump, then transition to the centered rect.
-    const startRect = rectOf(envelope);
+    // Move to <body> so it escapes .home-wrap's stacking context (otherwise
+    // the overlay paints over it), lay it out at full size, then FLIP it
+    // from the card so only the transform animates (smooth, no re-layout).
     document.body.appendChild(envelope);
-    applyFixedRect(startRect, false);
+    placeFixed(big);
+    setTransform(transformTo(from), 0);
     void envelope.offsetWidth;
-    applyFixedRect(bigRect(), true);
+    setTransform('none', GROW_MS);
 
-    onceTransitionEnd(envelope, 'width', () => {
-      if (revealed) openFlap(false);
-    });
+    later(() => {
+      if (revealed) {
+        openEnvelope();
+      } else {
+        state = 'big';
+        envelope.classList.add('await');
+        setLabel('Tap the envelope to open it');
+      }
+    }, GROW_MS + 40);
   }
 
-  function closeOverlay() {
-    if (shuffleTimer) {
-      clearInterval(shuffleTimer);
-      shuffleTimer = null;
-    }
-    overlay.classList.remove('active');
-    overlayLabel.classList.remove('visible');
-    document.body.classList.remove('no-scroll');
-    envelope.classList.remove('flap-open', 'shake');
-    paperNameEl.textContent = '';
-    applyFixedRect(rectOf(spacer), true);
+  function openEnvelope() {
+    state = 'opening';
+    envelope.classList.remove('await');
+    setLabel('');
+    if (revealed) paperNameEl.textContent = myDrawName;
 
-    onceTransitionEnd(envelope, 'width', () => {
-      // Move back inside the draw-your-name frame first, then drop the inline
-      // fixed styles so it resumes normal flow, perfectly anchored by the
-      // spacer's own layout rather than a cached position.
-      spacer.appendChild(envelope);
-      restoreToSpacer();
-      state = 'closed-small';
-    });
-  }
-
-  function openFlap(withShuffle) {
-    envelope.classList.add('flap-open');
-    state = 'big-open';
-    if (withShuffle) {
-      runShuffle();
-    } else {
-      paperNameEl.textContent = myDrawName;
-    }
+    envelope.classList.add('is-open'); // flap swings up (0.65s)
+    later(() => envelope.classList.add('letter-out'), 520); // letter slides out (0.85s)
+    if (!revealed) later(runShuffle, 820);
+    later(() => {
+      envelope.classList.add('letter-front'); // letter comes forward to be read
+      state = 'open';
+      later(() => setLabel('Tap anywhere outside to close'), 700);
+    }, 520 + 860);
   }
 
   function runShuffle() {
@@ -516,36 +641,91 @@ SecretSanta.ready.then(async (ctx) => {
       .map((p) => p.name);
     if (others.length === 0) others.push(myDrawName);
 
-    const stepTime = 85;
-    const steps = 16;
+    const steps = 18;
     let i = 0;
+    stopShuffle();
 
-    shuffleTimer = setInterval(() => {
-      paperNameEl.textContent = others[i % others.length];
-      i++;
-      if (i >= steps) {
-        clearInterval(shuffleTimer);
-        shuffleTimer = null;
-        paperNameEl.textContent = myDrawName;
-        envelope.classList.add('shake');
-        setTimeout(() => envelope.classList.remove('shake'), 450);
-        revealed = true;
-        sessionStorage.setItem(revealKey, 'true');
-        syncRevealUI();
+    // Names flick by fast, then slow down like a wheel settling.
+    function tick() {
+      if (i < steps) {
+        paperNameEl.textContent = others[i % others.length];
+        const p = i / steps;
+        i++;
+        shuffleTimer = setTimeout(tick, 60 + p * p * 190);
+        return;
       }
-    }, stepTime);
+      shuffleTimer = null;
+      paperNameEl.textContent = myDrawName;
+      paperNameEl.classList.remove('pop');
+      void paperNameEl.offsetWidth;
+      paperNameEl.classList.add('pop');
+      revealed = true;
+      sessionStorage.setItem(revealKey, 'true');
+      syncRevealUI();
+    }
+    tick();
+  }
+
+  // Rewinds from whatever step we're in: letter back up, letter into the
+  // pocket, flap shut, envelope back into the card.
+  function close() {
+    if (state === 'small' || state === 'closing') return;
+    state = 'closing';
+    clearTimers();
+    stopShuffle();
+    envelope.classList.remove('await');
+    envelope.classList.add('is-closing');
+    setLabel('');
+
+    let t = 0;
+    if (envelope.classList.contains('letter-front')) {
+      envelope.classList.remove('letter-front');
+      t += 450;
+    }
+    if (envelope.classList.contains('letter-out')) {
+      later(() => envelope.classList.remove('letter-out'), t);
+      t += 330;
+    }
+    if (envelope.classList.contains('is-open')) {
+      later(() => envelope.classList.remove('is-open'), t);
+      t += 460;
+    }
+    later(shrink, t);
+  }
+
+  function shrink() {
+    overlay.classList.remove('active');
+    document.body.classList.remove('no-scroll');
+    setTransform(transformTo(slot.getBoundingClientRect()), SHRINK_MS);
+
+    later(() => {
+      // Back inside the card, then drop the inline fixed styles so it is
+      // anchored by the slot's own layout again.
+      slot.appendChild(envelope);
+      envelope.removeAttribute('style');
+      envelope.classList.remove('is-closing', 'is-open', 'letter-out', 'letter-front');
+      paperNameEl.classList.remove('pop');
+      if (!revealed) paperNameEl.textContent = '';
+      state = 'small';
+    }, SHRINK_MS + 20);
   }
 
   envelope.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (state === 'closed-small') {
-      openOverlay();
-    } else if (state === 'big-closed') {
-      openFlap(!revealed);
-    }
+    if (state === 'small') grow();
+    else if (state === 'big') openEnvelope();
   });
 
-  overlay.addEventListener('click', () => {
-    if (state !== 'closed-small') closeOverlay();
+  overlay.addEventListener('click', close);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+
+  window.addEventListener('resize', () => {
+    if (state === 'small' || state === 'closing') return;
+    big = bigRect();
+    placeFixed(big);
+    setTransform('none', 0);
   });
 });

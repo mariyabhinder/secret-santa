@@ -2,7 +2,12 @@
 :root {
   --cream: #faf1e2;
   --cream-deep: #f3e3c3;
-  --card-bg: #fffaf0;
+  --card-bg: #fffaf3;
+  --night: #1c2a47;
+  --night-deep: #0f182c;
+  --burgundy: #8a2430;
+  --forest: #2f5a3f;
+  --ink-cream: #fbf1e4;
   --text-main: #2c2416;
   --text-sub: #6b6150;
   --accent-red: #a62f32;
@@ -11,7 +16,6 @@
   --accent-gold: #b8872f;
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Poppins', 'Segoe UI', sans-serif;
-  --font-hand: 'Great Vibes', cursive;
   --radius-lg: 22px;
   --radius-md: 14px;
   --box-min-height: 160px;
@@ -26,7 +30,13 @@ html, body {
 
 body {
   font-family: var(--font-body);
-  background: radial-gradient(circle at 20% 0%, var(--cream-deep) 0%, var(--cream) 45%, var(--cream) 100%);
+  background-color: var(--night);
+  /* Christmas-eve sky: scattered stars over a deep blue that lightens toward the horizon */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340' viewBox='0 0 340 340'%3E%3Cg fill='%23f1d58f' fill-opacity='0.55'%3E%3Cpath d='M46 49 L47.40 52.60 L51 54 L47.40 55.40 L46 59 L44.60 55.40 L41 54 L44.60 52.60Z'/%3E%3Cpath d='M250 156.5 L250.98 159.02 L253.5 160 L250.98 160.98 L250 163.5 L249.02 160.98 L246.5 160 L249.02 159.02Z'/%3E%3Cpath d='M126 282 L127.12 284.88 L130 286 L127.12 287.12 L126 290 L124.88 287.12 L122 286 L124.88 284.88Z'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.5'%3E%3Ccircle cx='170' cy='40' r='1.3'/%3E%3Ccircle cx='306' cy='262' r='1.5'/%3E%3Ccircle cx='86' cy='180' r='1.6'/%3E%3Ccircle cx='20' cy='126' r='1'/%3E%3Ccircle cx='280' cy='32' r='1.1'/%3E%3Ccircle cx='206' cy='232' r='1'/%3E%3Ccircle cx='150' cy='128' r='0.9'/%3E%3Ccircle cx='318' cy='100' r='1.2'/%3E%3Ccircle cx='44' cy='318' r='1.1'/%3E%3Ccircle cx='230' cy='300' r='0.9'/%3E%3Ccircle cx='110' cy='82' r='0.8'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 72% 38%, rgba(120, 150, 205, 0.28) 0%, rgba(120, 150, 205, 0) 55%),
+    linear-gradient(180deg, var(--night-deep) 0%, var(--night) 55%, #2c3d63 100%);
+  background-size: 340px 340px, 100% 100%, 100% 100%;
   color: var(--text-main);
   height: 100vh;
   position: relative;
@@ -37,6 +47,18 @@ body.no-scroll {
   overflow: hidden;
 }
 
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(90px, 16vh, 170px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3Cpath d='M0 92 C180 40 360 40 560 86 C760 132 900 52 1100 60 C1260 66 1360 96 1440 84 V200 H0Z' fill='%23c9d6ea' fill-opacity='0.55'/%3E%3Cpath d='M0 140 C220 96 420 108 640 132 C860 156 1040 98 1240 108 C1340 113 1400 124 1440 128 V200 H0Z' fill='%23eef3fa'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  z-index: 0;
+  pointer-events: none;
+}
+
 #snow-canvas {
   position: fixed;
   inset: 0;
@@ -44,7 +66,7 @@ body.no-scroll {
   height: 100%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 /* ===== Layout ===== */
@@ -83,20 +105,58 @@ body.no-scroll {
   gap: clamp(12px, 1.8vw, 22px);
 }
 
+/* Cards are styled like a set of printed greeting cards: flat paper,
+   small corners, a soft lifted shadow, one motif each. No transforms on
+   the cards themselves, so the envelope can still go position: fixed. */
 .info-box {
-  background: var(--card-bg);
-  border-radius: var(--radius-lg);
+  --accent: var(--accent-red);
+  --accent-deep: var(--burgundy);
+  --accent-tint: rgba(166, 47, 50, 0.08);
+  position: relative;
+  background-color: var(--card-bg);
+  /* Fine paper grain plus a faint warm wash, like a printed card */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #fffaf2 0%, #f8eedd 100%);
+  border-radius: 8px;
   padding: clamp(14px, 2.2vh, 26px) clamp(16px, 2vw, 26px);
-  box-shadow: 0 16px 40px rgba(90, 60, 20, 0.1);
-  border-top: 6px solid transparent;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 18px 36px -12px rgba(0, 0, 0, 0.45);
   text-align: center;
   overflow: hidden;
   min-height: 0;
 }
 
-.info-box.accent-red { border-top-color: var(--accent-red); }
-.info-box.accent-green { border-top-color: var(--accent-green); }
-.info-box.accent-gold { border-top-color: var(--accent-gold); }
+.info-box.accent-green {
+  --accent: var(--forest);
+  --accent-deep: var(--forest);
+  --accent-tint: rgba(47, 90, 63, 0.1);
+}
+
+/* Holly sprigs tucked into the top-left and bottom-right corners */
+.info-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(0 32 32)'%3E%3Cg transform='translate(13 13)'%3E%3Cg transform='rotate(8)'%3E%3Cpath d='M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z' fill='%232f5a3f'/%3E%3Cpath d='M2 0 L28 0' stroke='%236f9a7c' stroke-width='0.8' fill='none'/%3E%3C/g%3E%3Cg transform='rotate(82)'%3E%3Cpath d='M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z' fill='%233d6f50'/%3E%3Cpath d='M2 0 L28 0' stroke='%237ea98a' stroke-width='0.8' fill='none'/%3E%3C/g%3E%3Cg transform='rotate(45) scale(0.7)'%3E%3Cpath d='M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z' fill='%234a7d5d'/%3E%3C/g%3E%3Ccircle cx='3' cy='3' r='3.6' fill='%23b3343a'/%3E%3Ccircle cx='8.5' cy='1.5' r='3.2' fill='%23a62f32'/%3E%3Ccircle cx='2' cy='8.5' r='3.2' fill='%23c0413f'/%3E%3Ccircle cx='2' cy='1.8' r='1' fill='%23fff' fill-opacity='0.7'/%3E%3Ccircle cx='7.6' cy='0.6' r='0.9' fill='%23fff' fill-opacity='0.7'/%3E%3Ccircle cx='1.2' cy='7.6' r='0.9' fill='%23fff' fill-opacity='0.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") top left / clamp(64px, 9vh, 84px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(180 32 32)'%3E%3Cg transform='translate(13 13)'%3E%3Cg transform='rotate(8)'%3E%3Cpath d='M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z' fill='%232f5a3f'/%3E%3Cpath d='M2 0 L28 0' stroke='%236f9a7c' stroke-width='0.8' fill='none'/%3E%3C/g%3E%3Cg transform='rotate(82)'%3E%3Cpath d='M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z' fill='%233d6f50'/%3E%3Cpath d='M2 0 L28 0' stroke='%237ea98a' stroke-width='0.8' fill='none'/%3E%3C/g%3E%3Cg transform='rotate(45) scale(0.7)'%3E%3Cpath d='M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z' fill='%234a7d5d'/%3E%3C/g%3E%3Ccircle cx='3' cy='3' r='3.6' fill='%23b3343a'/%3E%3Ccircle cx='8.5' cy='1.5' r='3.2' fill='%23a62f32'/%3E%3Ccircle cx='2' cy='8.5' r='3.2' fill='%23c0413f'/%3E%3Ccircle cx='2' cy='1.8' r='1' fill='%23fff' fill-opacity='0.7'/%3E%3Ccircle cx='7.6' cy='0.6' r='0.9' fill='%23fff' fill-opacity='0.7'/%3E%3Ccircle cx='1.2' cy='7.6' r='0.9' fill='%23fff' fill-opacity='0.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") bottom right / clamp(64px, 9vh, 84px) no-repeat;
+  pointer-events: none;
+}
+
+/* Thin printed frame inset from the edge: the one detail every card shares */
+.info-box::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  opacity: 0.32;
+  box-shadow: inset 0 0 0 3px var(--card-bg), inset 0 0 0 4px var(--accent);
+  pointer-events: none;
+}
 
 .hidden {
   display: none !important;
@@ -121,17 +181,19 @@ body.no-scroll {
 }
 
 .box-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: clamp(14px, 1.8vh, 18px);
+  font-size: clamp(13.5px, 1.8vh, 16px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin: 0 0 clamp(6px, 1.4vh, 14px);
-  color: var(--text-main);
+  color: var(--accent-deep);
   transition: opacity 0.2s ease;
   flex-shrink: 0;
 }
 
 .box-subtitle {
-  margin: -8px 0 0;
+  margin: -6px 0 0;
   font-size: 13px;
   color: var(--text-sub);
   line-height: 1.5;
@@ -174,11 +236,13 @@ body.no-scroll {
   font-size: 13.5px;
   font-weight: 600;
   color: #fff;
-  background: var(--accent-green);
+  background: var(--forest);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 6px 14px -6px rgba(47, 90, 63, 0.6);
   transition: transform 0.15s ease, opacity 0.2s ease;
 }
 
@@ -188,7 +252,8 @@ body.no-scroll {
 }
 
 .gift-box .btn-box-action {
-  background: var(--accent-red);
+  background: var(--burgundy);
+  box-shadow: 0 6px 14px -6px rgba(125, 31, 43, 0.6);
 }
 
 /* Wishlist preview list on the home card */
@@ -200,12 +265,57 @@ body.no-scroll {
   display: none;
   flex-direction: column;
   gap: 8px;
-  max-height: 100%;
+  /* Shrink to the room the card has left and scroll the rest, instead of
+     growing past the card and pushing the button out of view. */
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
 }
 
 .wishlist-preview-list.has-items {
   display: flex;
+}
+
+.wishlist-preview-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.wishlist-preview-list::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.wishlist-item-row {
+  flex-shrink: 0;
+}
+
+.wishlist-box .btn-box-action {
+  flex-shrink: 0;
+}
+
+/* With items, stack from the top so the list's first row is never clipped */
+.wishlist-box .box-body:has(.wishlist-preview-list.has-items) {
+  justify-content: flex-start;
+}
+
+/* Once there are items, the list is the content: drop the decorative icon
+   and subtitle and let the list fill the card, scrolling what doesn't fit. */
+.wishlist-box:has(.wishlist-preview-list.has-items) .box-subtitle,
+.wishlist-box:has(.wishlist-preview-list.has-items) .box-icon {
+  display: none;
+}
+
+.wishlist-preview-list.has-items {
+  flex: 1 1 0;
+  margin-top: 0;
+}
+
+.wishlist-box:has(.wishlist-preview-list.has-items) .btn-box-action {
+  margin-top: 10px;
 }
 
 .wishlist-item-row {
@@ -213,8 +323,8 @@ body.no-scroll {
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  background: rgba(79, 125, 100, 0.08);
-  border-radius: 10px;
+  background: var(--accent-tint);
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-main);
@@ -236,29 +346,41 @@ body.no-scroll {
 }
 
 .draw-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: clamp(17px, 2.6vh, 24px);
-  margin: 4px 0 8px;
-  color: var(--text-main);
+  font-size: clamp(13.5px, 1.8vh, 16px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 clamp(6px, 1.4vh, 14px);
+  color: var(--accent-deep);
   transition: opacity 0.2s ease;
   flex-shrink: 0;
 }
 
 .draw-hint {
-  margin: 0 0 clamp(10px, 2.2vh, 26px);
-  font-size: 13.5px;
+  margin: -6px 0 clamp(10px, 2.2vh, 26px);
+  font-size: 13px;
   color: var(--text-sub);
   line-height: 1.5;
   flex-shrink: 0;
 }
 
+/* The spacer takes whatever room is left in the card; the slot inside is
+   the largest 3:2 envelope that fits it, so it never spills or clips. */
 .envelope-spacer {
-  width: clamp(130px, 16vh, 180px);
-  height: clamp(88px, 11vh, 122px);
+  flex: 1 1 auto;
+  min-height: 72px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.envelope-slot {
   position: relative;
-  margin-top: auto;
-  flex-shrink: 0;
+  width: min(90cqw, 135cqh, 260px);
+  aspect-ratio: 3 / 2;
 }
 
 .participants-box {
@@ -419,12 +541,15 @@ body.no-scroll {
   font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
-  padding: 8px 12px;
-  background: rgba(79, 125, 100, 0.08);
-  border-radius: 10px;
+  padding: 7px 10px 7px 16px;
+  background: var(--accent-tint);
+  border-radius: 999px;
 }
 
 .participant-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -441,8 +566,8 @@ body.no-scroll {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  border: 1.5px dashed rgba(90, 60, 20, 0.25);
-  background: rgba(255, 255, 255, 0.4);
+  border: 1.5px dashed rgba(47, 90, 63, 0.25);
+  background: transparent;
 }
 
 .wishlist-mini-icon {
@@ -462,8 +587,8 @@ body.no-scroll {
   height: 22px;
   padding: 0 4px;
   border-radius: 6px;
-  background: rgba(79, 125, 100, 0.18);
-  color: var(--accent-green);
+  background: rgba(47, 90, 63, 0.14);
+  color: var(--forest);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -478,18 +603,25 @@ body.no-scroll {
 
 .countdown-value {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(26px, 5vh, 44px);
-  color: var(--accent-red);
-  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: clamp(34px, 6.4vh, 58px);
+  line-height: 1;
+  color: var(--accent-deep);
+  margin: 0;
 }
 
 #countdown-label {
   text-align: center;
-  margin: 0;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
 }
 
-/* ===== Envelope ===== */
+/* ===== Envelope =====
+   A real paper envelope built from stacked layers, back to front:
+   lined back panel -> letter -> front pocket -> top flap (3D hinge).
+   Everything inside is sized from the envelope itself (cq units / SVG
+   viewBox), so it looks identical in the card and in the big overlay. */
 .envelope {
   position: absolute;
   inset: 0;
@@ -499,125 +631,279 @@ body.no-scroll {
   border: none;
   background: transparent;
   cursor: pointer;
-  perspective: 900px;
+  perspective: 1400px;
+  container-type: size;
+  transform-origin: 50% 50%;
   -webkit-tap-highlight-color: transparent;
 }
 
-.envelope-back {
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #c73f3f, #8f2a2d);
-  box-shadow: 0 14px 30px rgba(120, 30, 30, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  z-index: 1;
+.envelope:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
-.envelope-paper {
+.envelope-slot .envelope {
+  transition: translate 0.25s ease;
+}
+
+.envelope-slot .envelope:hover {
+  translate: 0 -3px;
+}
+
+.envelope.is-open {
+  cursor: default;
+}
+
+/* Soft contact shadow under the envelope body */
+.envelope::before {
+  content: '';
   position: absolute;
-  left: 9%;
-  width: 82%;
-  bottom: 6%;
-  height: 76%;
-  background: linear-gradient(180deg, #fffaf0, #f3e6c9);
+  inset: 3% 2% 0;
   border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10%;
-  transform: translateY(16%);
-  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-  z-index: 2;
-  text-align: center;
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.28),
+    0 18px 30px -12px rgba(0, 0, 0, 0.6);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.env-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
   overflow: hidden;
 }
 
-.envelope.flap-open .envelope-paper {
-  transform: translateY(-64%);
-}
-
-.paper-name {
-  font-family: var(--font-hand);
-  font-size: clamp(22px, 6vw, 36px);
-  color: var(--accent-red-deep);
-  line-height: 1.15;
-  word-break: break-word;
-}
-
-.envelope-pouch {
+.env-layer,
+.env-face {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 62%;
-  background: linear-gradient(160deg, #d6514f, #a22f32);
-  clip-path: polygon(0 100%, 100% 100%, 100% 28%, 50% 58%, 0 28%);
-  z-index: 3;
-  border-radius: 0 0 10px 10px;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.15);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
 }
 
-.envelope-flap {
+.env-back { z-index: 1; }
+.env-pouch { z-index: 3; }
+
+.env-foil {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 3.4px;
+  fill: #e6cd8e;
+  opacity: 0.82;
+}
+
+/* Top flap: hinges on its top edge. Halfway through the swing it drops
+   behind the letter (z-index steps at the midpoint), so the letter can
+   slide out in front of the open liner. */
+.env-flap {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 58%;
-  background: linear-gradient(160deg, #b8373a, #7c2328);
-  clip-path: polygon(0 0, 100% 0, 50% 85%);
-  transform-origin: top center;
-  transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  inset: 0;
   z-index: 4;
-  display: flex;
-  justify-content: center;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.65s cubic-bezier(0.45, 0.05, 0.3, 1),
+    z-index 0s linear 0.32s;
+  pointer-events: none;
 }
 
-.envelope.flap-open .envelope-flap {
-  transform: rotateX(172deg);
+.env-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.env-flap-back {
+  transform: rotateY(180deg);
+}
+
+.envelope.is-open .env-flap {
+  transform: rotateX(180deg);
   z-index: 1;
 }
 
-.envelope-seal {
-  position: relative;
-  top: 34%;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e3b65a, #a5781f 70%, #7c5916);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.15);
+/* ===== The letter ===== */
+.env-letter {
+  position: absolute;
+  left: 6.5%;
+  width: 87%;
+  top: 6%;
+  height: 88%;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: #fdf8ee;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.2  0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #fefaf2 0%, #f6ecd8 100%);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.12),
+    0 6px 14px -6px rgba(0, 0, 0, 0.35);
+  transform: translateY(0);
+  transition:
+    transform 0.7s cubic-bezier(0.3, 0.7, 0.25, 1),
+    box-shadow 0.5s ease,
+    z-index 0s linear 0.7s;
+}
+
+/* Red/green candy-stripe border, like an airmail letter */
+.env-letter::before {
+  content: '';
+  position: absolute;
+  inset: 2.6cqw;
+  border: 1.3cqw solid transparent;
+  background: repeating-linear-gradient(-45deg,
+    #b8333a 0 1.4cqw,
+    transparent 1.4cqw 2.8cqw,
+    #3f6a45 2.8cqw 4.2cqw,
+    transparent 4.2cqw 5.6cqw) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Two soft creases: the letter was folded in thirds */
+.env-letter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    transparent 32.4%,
+    rgba(90, 70, 40, 0.07) 33.1%,
+    rgba(255, 255, 255, 0.6) 33.6%,
+    transparent 34.6%,
+    transparent 65.6%,
+    rgba(90, 70, 40, 0.07) 66.3%,
+    rgba(255, 255, 255, 0.6) 66.8%,
+    transparent 67.8%);
+  pointer-events: none;
+}
+
+.letter-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1cqw;
+  padding: 0 9cqw;
+  width: 100%;
+  text-align: center;
+}
+
+.letter-sprig {
+  width: 15cqw;
+  height: auto;
+  display: block;
+}
+
+.letter-kicker {
   font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 3.4cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7a6a55;
+}
+
+.paper-name {
+  display: inline-block;
+  font-family: 'Dancing Script', 'Brush Script MT', cursive;
   font-weight: 700;
-  font-size: 15px;
-  color: #3c2a0d;
-  backface-visibility: hidden;
+  font-size: 11.5cqw;
+  color: var(--accent-red-deep);
+  line-height: 1.1;
+  min-height: 1.1em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
-@keyframes envelope-shake {
-  0%, 100% { margin-left: 0; }
-  20% { margin-left: -7px; }
-  40% { margin-left: 6px; }
-  60% { margin-left: -5px; }
-  80% { margin-left: 3px; }
+.paper-name.pop {
+  animation: name-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.envelope.shake {
-  animation: envelope-shake 0.45s ease;
+@keyframes name-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.letter-sign {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 3.3cqw;
+  color: #3f6a45;
+}
+
+/* Letter rises fully clear of the pocket... */
+.envelope.letter-out .env-letter {
+  transform: translateY(-113%);
+  transition:
+    transform 0.85s cubic-bezier(0.3, 0.6, 0.2, 1),
+    box-shadow 0.5s ease,
+    z-index 0s linear 0.85s;
+}
+
+/* ...then comes forward in front of the envelope to be read */
+.envelope.letter-front .env-letter {
+  z-index: 6;
+  transform: translateY(-60%) scale(1.1);
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.18),
+    0 26px 44px -14px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 0.7s cubic-bezier(0.3, 0.7, 0.25, 1),
+    box-shadow 0.7s ease,
+    z-index 0s;
+}
+
+/* Faster, symmetric timings while putting everything away */
+.envelope.is-closing .env-letter {
+  transition:
+    transform 0.45s cubic-bezier(0.45, 0, 0.25, 1),
+    box-shadow 0.45s ease,
+    z-index 0s linear 0.45s;
+}
+
+.envelope.is-closing .env-flap {
+  transition:
+    transform 0.5s cubic-bezier(0.45, 0.05, 0.3, 1),
+    z-index 0s linear 0.25s;
+}
+
+/* Big, still-sealed envelope waiting for a tap */
+.envelope.await {
+  animation: env-nudge 2.2s ease-in-out 0.4s infinite;
+}
+
+@keyframes env-nudge {
+  0%, 64%, 100% { rotate: 0deg; }
+  70% { rotate: -2.4deg; }
+  76% { rotate: 2deg; }
+  82% { rotate: -1.2deg; }
+  88% { rotate: 0.5deg; }
 }
 
 .envelope-overlay {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(40, 24, 14, 0.4);
+  background: rgba(24, 16, 10, 0.5);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.45s ease;
 }
 
 .envelope-overlay.active {
@@ -627,17 +913,18 @@ body.no-scroll {
 
 .overlay-label {
   position: fixed;
-  top: 20%;
+  bottom: clamp(20px, 7vh, 64px);
   left: 50%;
-  transform: translate(-50%, -12px);
+  transform: translate(-50%, 10px);
   z-index: 45;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(22px, 4vw, 30px);
-  color: #fff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
   opacity: 0;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
   pointer-events: none;
   text-align: center;
   width: 90%;
@@ -649,104 +936,141 @@ body.no-scroll {
   transform: translate(-50%, 0);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .envelope.await { animation: none; }
+}
+
 /* ===== Christmas tree + wrapped gifts ===== */
+/* The tree stands at the bottom of the column on a snowdrift; the title
+   stays at the top. The tree is drawn by js/scene.js (same spruce as the
+   landing page) and the real wrapped gifts sit on its snow mound. */
 .tree-section {
   position: relative;
   z-index: 2;
   height: 100vh;
-  padding: clamp(16px, 3vh, 40px) 24px clamp(70px, 10vh, 96px) 12px;
+  padding: clamp(16px, 3vh, 40px) 24px clamp(10px, 2vh, 20px) 12px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  overflow-y: auto;
+  overflow: hidden; /* never scrolls: the tree shrinks to make room for gifts */
 }
 
-/* Auto margins centre the tree vertically but, unlike justify-content,
-   still let the column scroll to the top when many gifts pile up. */
-.tree-section > :first-child { margin-top: auto; }
-.tree-section > :last-child { margin-bottom: auto; }
+/* Snowdrift along the bottom edge that the tree and gifts stand on */
+.tree-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(60px, 11vh, 110px);
+  background:
+    radial-gradient(ellipse 30% 70% at 30% 100%, #eef3fb 0%, #eef3fb 55%, rgba(238, 243, 251, 0) 72%),
+    radial-gradient(ellipse 32% 80% at 70% 100%, #e6edf8 0%, #e6edf8 55%, rgba(230, 237, 248, 0) 72%),
+    radial-gradient(ellipse 46% 60% at 50% 100%, #ffffff 0%, #f4f7fc 50%, rgba(244, 247, 252, 0) 74%);
+  opacity: 0.9;
+  z-index: -1;
+  pointer-events: none;
+}
 
 .tree-title {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 600;
+  font-size: clamp(16px, 2vh, 20px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   margin: 0 0 6px;
-  color: var(--text-main);
+  color: var(--ink-cream);
 }
 
 .tree-subtitle {
-  margin: 0 0 clamp(16px, 3vh, 28px);
-  font-size: 14px;
-  color: var(--text-sub);
+  margin: 0 0 clamp(8px, 1.5vh, 16px);
+  font-size: 13px;
+  color: rgba(251, 241, 228, 0.7);
 }
 
+/* Fills the rest of the column. The gifts keep their full height at the
+   bottom; the tree takes whatever is left above them. */
 .tree-scene {
   position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
 }
 
+/* Warm light the tree throws around itself */
+.tree-scene::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: min(130%, 620px);
+  height: 80%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 214, 140, 0.2) 0%, rgba(255, 214, 140, 0.06) 40%, rgba(255, 214, 140, 0) 66%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* The drawing sits at the bottom of its box (preserveAspectRatio xMidYMax),
+   so however small it gets it always stands on the ground. */
 .tree-svg {
   display: block;
-  width: min(340px, 100%);
-  max-height: 56vh;
-  height: auto;
-  filter: drop-shadow(0 18px 24px rgba(40, 70, 40, 0.18));
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 470px;
+  max-height: 576px;
+  overflow: visible;
 }
 
-.tree-star {
-  transform-origin: 150px 28px;
-  animation: tree-star-glow 2.8s ease-in-out infinite;
+.sc-twinkle {
+  animation: tree-twinkle 2.4s ease-in-out infinite;
 }
-
-@keyframes tree-star-glow {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(232, 192, 116, 0.6)); }
-  50% { transform: scale(1.08); filter: drop-shadow(0 0 8px rgba(232, 192, 116, 0.95)); }
-}
-
-.tree-ornaments circle {
-  animation: tree-twinkle 3s ease-in-out infinite;
-}
-.tree-ornaments circle:nth-child(3n) { animation-delay: 1s; }
-.tree-ornaments circle:nth-child(3n + 1) { animation-delay: 2s; }
 
 @keyframes tree-twinkle {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+  50% { opacity: 0.4; }
 }
 
-/* Gifts pile up on a snowy floor, overlapping the base of the trunk. */
+.sc-star-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tree-star-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes tree-star-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Gifts are piled in front of the tree base, on the ground. JS sets --gs (gift
+   scale) smaller as more gifts arrive so every one stays in view. */
 .tree-gifts {
-  position: relative;
-  margin-top: -46px;
-  max-width: 100%;
-  padding: 0 12px 18px;
+  --gs: 1;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 0 4px 2px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 18px 14px;
-}
-
-.tree-gifts::before {
-  content: '';
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  bottom: 0;
-  height: 70px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, #ffffff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 72%);
-  z-index: -1;
+  gap: calc(8px * var(--gs)) calc(12px * var(--gs));
 }
 
 .tree-gift {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: calc(5px * var(--gs, 1));
   animation: tree-gift-drop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -759,7 +1083,7 @@ body.no-scroll {
   position: relative;
   width: var(--w);
   height: var(--h);
-  margin-top: 16px; /* room for the bow */
+  margin-top: calc(16px * var(--gs, 1)); /* room for the bow */
   transition: transform 0.2s ease;
 }
 
@@ -784,7 +1108,7 @@ body.no-scroll {
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 10px;
+  width: calc(10px * var(--gs, 1));
   transform: translateX(-50%);
 }
 
@@ -792,15 +1116,15 @@ body.no-scroll {
   left: 0;
   right: 0;
   top: 42%;
-  height: 9px;
+  height: calc(9px * var(--gs, 1));
 }
 
 .tree-gift-loop-l,
 .tree-gift-loop-r {
   position: absolute;
-  top: -13px;
-  width: 18px;
-  height: 14px;
+  top: calc(-13px * var(--gs, 1));
+  width: calc(18px * var(--gs, 1));
+  height: calc(14px * var(--gs, 1));
   border-radius: 50% 50% 40% 40%;
   box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.2);
 }
@@ -818,23 +1142,72 @@ body.no-scroll {
 }
 
 .tree-gift-tag {
-  max-width: max(180px, calc(var(--w) + 40px));
-  padding: 2px 8px;
+  max-width: calc(var(--w) + 60px * var(--gs, 1));
+  padding: 1px calc(8px * var(--gs, 1));
   border-radius: 999px;
   background: var(--card-bg);
   box-shadow: 0 2px 6px rgba(90, 60, 20, 0.12);
-  font-family: var(--font-hand);
-  font-size: 17px;
-  line-height: 1.3;
-  color: var(--accent-red-deep);
+  font-family: var(--font-body);
+  font-size: max(9.5px, calc(11.5px * var(--gs, 1)));
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--burgundy);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* ===== Card motifs =====
+   Every card is the same cream paper with the same frame, sparkle and
+   title. Only the accent (red on the left, green on the right) and the
+   small illustration change. */
+
+.card-sparkle {
+  display: block;
+  flex-shrink: 0;
+  width: 30px;
+  height: 18px;
+  margin: 0 auto clamp(2px, 0.6vh, 6px);
+  color: var(--accent);
+}
+.card-sparkle svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+
+.card-art {
+  display: block;
+  line-height: 0;
+  opacity: 1;
+  color: var(--accent);
+}
+.card-art svg { display: block; width: 100%; height: 100%; }
+
+.draw-box { padding-bottom: calc(clamp(14px, 2.2vh, 26px) + 10px); }
+
+.btn-box-action,
+.gift-box .btn-box-action {
+  background: var(--accent);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.35);
+}
+
+.bow-art {
+  width: clamp(70px, 11vh, 104px);
+  height: clamp(40px, 6.2vh, 60px);
+}
+
+.trees-art {
+  width: clamp(78px, 12vh, 112px);
+  height: clamp(42px, 6.2vh, 60px);
+}
+.trees-art.box-icon-compact {
+  width: 60px;
+  height: 32px;
+  margin-bottom: 4px;
+}
+
+.participants-list { scrollbar-width: thin; scrollbar-color: rgba(47, 90, 63, 0.3) transparent; }
+
 @media (prefers-reduced-motion: reduce) {
-  .tree-star,
-  .tree-ornaments circle,
+  .sc-twinkle,
+  .sc-star-halo,
   .tree-gift {
     animation: none;
   }
@@ -866,10 +1239,9 @@ body.no-scroll {
     padding: 28px 16px 8px;
   }
 
-  .tree-svg {
-    width: min(240px, 64vw);
-    max-height: none;
-  }
+  .tree-svg { flex: none; width: min(300px, 78vw); height: auto; aspect-ratio: 380 / 466; }
+  .tree-scene { flex: none; }
+  .tree-gifts { position: relative; margin-top: calc(-44px * var(--gs)); }
 
   .home-wrap {
     height: auto;
@@ -889,6 +1261,18 @@ body.no-scroll {
 
   .uniform-box {
     height: auto;
+  }
+
+  /* Cards size to content on mobile, so cap the list and scroll it there */
+  .wishlist-preview-list,
+  .wishlist-preview-list.has-items {
+    flex: 0 1 auto;
+    max-height: 220px;
+  }
+
+  .envelope-spacer {
+    flex: none;
+    height: clamp(120px, 36vw, 180px);
   }
 }
 
@@ -946,8 +1330,8 @@ body.no-group {
   align-items: center;
   padding: 22px 18px;
   border-radius: var(--radius-md);
-  background: rgba(243, 227, 195, 0.35);
-  border: 1px solid rgba(184, 135, 47, 0.2);
+  background: rgba(243, 227, 195, 0.3);
+  border: 1px solid rgba(47, 90, 63, 0.15);
 }
 
 .no-group-option .box-icon {
@@ -1009,3 +1393,101 @@ body.no-group {
     grid-template-columns: 1fr;
   }
 }
+
+/* Clickable participant rows open their wishlist */
+.participants-list li.is-clickable {
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.participants-list li.is-clickable:hover,
+.participants-list li.is-clickable:focus-visible {
+  background: rgba(47, 90, 63, 0.18);
+  transform: translateX(2px);
+  outline: none;
+}
+.participant-you {
+  color: var(--text-sub);
+  font-weight: 400;
+  font-size: 12.5px;
+}
+
+/* Participant wishlist viewer */
+.wishlist-dialog {
+  --accent: var(--forest);
+  --accent-deep: var(--forest);
+  --accent-tint: rgba(47, 90, 63, 0.1);
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 48px));
+  padding: 26px 24px 22px;
+  border: none;
+  border-top: 5px solid var(--forest);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  box-shadow: 0 24px 60px -12px rgba(10, 16, 30, 0.6);
+  text-align: center;
+}
+.wishlist-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.wishlist-dialog::backdrop {
+  background: rgba(15, 24, 44, 0.6);
+  backdrop-filter: blur(2px);
+}
+.wishlist-dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.wishlist-dialog-close:hover { color: var(--text-main); }
+.wishlist-dialog-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--forest);
+}
+.wishlist-dialog-sub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+.wishlist-dialog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(47, 90, 63, 0.3) transparent;
+}
+.wishlist-dialog-list .wishlist-item-row {
+  padding: 8px 8px 8px 14px;
+  font-size: 14px;
+}
+.wishlist-dialog-list .wishlist-item-name { flex: 1; min-width: 0; }
+.wishlist-dialog-view {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(90, 60, 20, 0.12);
+}
+.wishlist-dialog-view:hover { background: var(--forest); color: #fff; }
+.wishlist-dialog-edit { align-self: center; }

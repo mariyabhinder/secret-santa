@@ -6,8 +6,8 @@
 <title>Secret Santa — Home</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/home.css?v=20261218">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css?v=20261221i">
 </head>
 <body>
 
@@ -46,23 +46,159 @@
     <div class="boxes-grid">
 
       <section class="info-box uniform-box draw-box accent-red" id="draw-box">
+        <span class="card-sparkle" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M20 2 L22 10 L30 12 L22 14 L20 22 L18 14 L10 12 L18 10 Z"/><path d="M32 3 L33 6 L36 7 L33 8 L32 11 L31 8 L28 7 L31 6 Z"/></svg></span>
         <h2 class="draw-title" id="draw-title">Draw your name</h2>
         <p class="draw-hint" id="draw-hint">Tap the envelope to see who you're gifting this year.</p>
         <div class="envelope-spacer" id="envelope-spacer">
+          <div class="envelope-slot" id="envelope-slot">
           <button type="button" class="envelope" id="envelope" aria-label="Draw your name">
-            <span class="envelope-back"></span>
-            <span class="envelope-paper" id="envelope-paper">
-              <span class="paper-name" id="paper-name"></span>
+            <!-- Shared paint: liner pattern, paper grain, shading, wax -->
+            <svg class="env-defs" aria-hidden="true" focusable="false">
+              <defs>
+                <clipPath id="env-clip"><rect width="300" height="200" rx="5"/></clipPath>
+                <linearGradient id="env-g-flap" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#5b7653"/><stop offset="1" stop-color="#4c6646"/>
+                </linearGradient>
+                <linearGradient id="env-g-bottom" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#5f7b57"/><stop offset="1" stop-color="#506b4a"/>
+                </linearGradient>
+                <linearGradient id="env-g-left" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#465f40"/><stop offset="1" stop-color="#526c4b"/>
+                </linearGradient>
+                <linearGradient id="env-g-right" x1="1" y1="0" x2="0" y2="0">
+                  <stop offset="0" stop-color="#465f40"/><stop offset="1" stop-color="#526c4b"/>
+                </linearGradient>
+                <linearGradient id="env-g-inside" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1d2a18" stop-opacity="0.45"/>
+                  <stop offset="0.5" stop-color="#1d2a18" stop-opacity="0.08"/>
+                  <stop offset="1" stop-color="#1d2a18" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="env-g-fold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1d2a18" stop-opacity="0.22"/>
+                  <stop offset="0.25" stop-color="#1d2a18" stop-opacity="0"/>
+                </linearGradient>
+                <radialGradient id="env-g-wax" cx="0.38" cy="0.34" r="0.75">
+                  <stop offset="0" stop-color="#d9504f"/>
+                  <stop offset="0.55" stop-color="#a8262c"/>
+                  <stop offset="1" stop-color="#6c1419"/>
+                </radialGradient>
+                <pattern id="env-liner" width="44" height="44" patternUnits="userSpaceOnUse">
+                  <rect width="44" height="44" fill="#f6eedb"/>
+                  <!-- holly -->
+                  <g transform="translate(11 11) rotate(-20)">
+                    <path d="M0 0 Q2 -3 4 -2 Q5.5 -4.5 7.5 -3 Q9.5 -5 11 -2.5 Q13.5 -3 15 0 Q13.5 3 11 2.5 Q9.5 5 7.5 3 Q5.5 4.5 4 2 Q2 3 0 0Z" fill="#4e7a52"/>
+                    <path d="M0 0 Q-2 -3 -4 -2 Q-5.5 -4.5 -7.5 -3 Q-9.5 -5 -11 -2.5 Q-13.5 -3 -15 0 Q-13.5 3 -11 2.5 Q-9.5 5 -7.5 3 Q-5.5 4.5 -4 2 Q-2 3 0 0Z" fill="#3f6a45" transform="scale(0.8)"/>
+                    <circle cx="0" cy="1.6" r="1.9" fill="#b8333a"/><circle cx="2.6" cy="2.8" r="1.7" fill="#a52a31"/><circle cx="-1.8" cy="3.4" r="1.6" fill="#c2403f"/>
+                  </g>
+                  <!-- gold star -->
+                  <path d="M33 6 L34 9 L37 9.4 L34.6 11.2 L35.4 14.2 L33 12.5 L30.6 14.2 L31.4 11.2 L29 9.4 L32 9Z" fill="#cfa557"/>
+                  <!-- ornament -->
+                  <g transform="translate(32 31)">
+                    <path d="M0 -7 L0 -4.6" stroke="#b9945a" stroke-width="0.6"/>
+                    <rect x="-1.3" y="-5" width="2.6" height="1.6" rx="0.4" fill="#c9a764"/>
+                    <circle r="4" fill="#e9d6b2"/><circle r="4" fill="none" stroke="#c9a764" stroke-width="0.5"/>
+                    <path d="M-3.6 0.5 Q0 2.2 3.6 0.5" stroke="#b8333a" stroke-width="0.6" fill="none"/>
+                  </g>
+                  <!-- red bow -->
+                  <g transform="translate(10 33)" fill="none" stroke="#b8333a" stroke-width="0.9" stroke-linecap="round">
+                    <path d="M0 0 C-3 -3.5 -6 -1.5 -5 0.6 C-4 2.4 -1.5 1.2 0 0Z"/>
+                    <path d="M0 0 C3 -3.5 6 -1.5 5 0.6 C4 2.4 1.5 1.2 0 0Z"/>
+                    <path d="M-0.4 0.3 L-2.6 5.4 M0.4 0.3 L2.8 5.2"/>
+                  </g>
+                  <!-- pine sprig + berries -->
+                  <g stroke="#5b7f5b" stroke-width="0.6" stroke-linecap="round">
+                    <path d="M18 24 L26 20"/>
+                    <path d="M20 23 l-0.6 -2 M22 22 l-0.6 -2 M24 21 l-0.6 -2 M20 23 l0.6 2 M22 22 l0.6 2 M24 21 l0.6 2"/>
+                  </g>
+                  <circle cx="4" cy="22" r="0.9" fill="#b8333a"/><circle cx="40" cy="22" r="0.9" fill="#cfa557"/>
+                </pattern>
+                <pattern id="env-liner-r" href="#env-liner" patternTransform="rotate(180)"/>
+                <filter id="env-grain" x="0" y="0" width="1" height="1">
+                  <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+                  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 -0.2" result="g"/>
+                  <feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+                  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+                </filter>
+                <filter id="env-blur" x="-20%" y="-20%" width="140%" height="160%">
+                  <feGaussianBlur stdDeviation="2.4"/>
+                </filter>
+              </defs>
+            </svg>
+
+            <!-- Inside of the envelope: lined back panel -->
+            <svg class="env-layer env-back" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+              <g clip-path="url(#env-clip)" filter="url(#env-grain)">
+                <rect width="300" height="200" fill="#435c3d"/>
+                <rect x="7" y="6" width="286" height="190" fill="url(#env-liner)"/>
+                <rect x="7" y="6" width="286" height="190" fill="url(#env-g-inside)"/>
+              </g>
+            </svg>
+
+            <!-- The letter -->
+            <span class="env-letter" id="envelope-paper">
+              <span class="letter-inner">
+                <svg class="letter-sprig" viewBox="0 0 60 22" aria-hidden="true">
+                  <g transform="translate(30 11)">
+                    <path d="M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z" fill="#3f6a45" transform="rotate(-12) scale(0.62)"/>
+                    <path d="M0 0 Q4 -6 8 -4 Q11 -9 15 -6 Q19 -10 22 -5 Q27 -6 31 0 Q27 6 22 5 Q19 10 15 6 Q11 9 8 4 Q4 6 0 0Z" fill="#4e7a52" transform="rotate(192) scale(0.62)"/>
+                    <circle cx="-2" cy="-1" r="3" fill="#b8333a"/><circle cx="2.6" cy="-1.6" r="2.7" fill="#a52a31"/><circle cx="0.4" cy="2.6" r="2.6" fill="#c2403f"/>
+                    <circle cx="-2.8" cy="-2" r="0.9" fill="#fff" fill-opacity="0.7"/>
+                  </g>
+                </svg>
+                <span class="letter-kicker">Your drawn name is</span>
+                <span class="paper-name" id="paper-name"></span>
+              </span>
             </span>
-            <span class="envelope-pouch"></span>
-            <span class="envelope-flap" id="envelope-flap">
-              <span class="envelope-seal">S</span>
+
+            <!-- Front pocket: side flaps + bottom flap -->
+            <svg class="env-layer env-pouch" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+              <g clip-path="url(#env-clip)">
+                <g filter="url(#env-grain)">
+                  <path d="M0 0 L134 100 Q148 111 134 122 L0 200Z" fill="url(#env-g-left)"/>
+                  <path d="M300 0 L166 100 Q152 111 166 122 L300 200Z" fill="url(#env-g-right)"/>
+                </g>
+                <path d="M0 200 L92 106 Q104 94 120 94 L180 94 Q196 94 208 106 L300 200Z" fill="#14200f" opacity="0.35" filter="url(#env-blur)" transform="translate(0 -3)"/>
+                <g filter="url(#env-grain)">
+                  <path d="M0 200 L92 106 Q104 94 120 94 L180 94 Q196 94 208 106 L300 200Z" fill="url(#env-g-bottom)"/>
+                </g>
+                <path d="M1 199 L92 106 Q104 94 120 94 L180 94 Q196 94 208 106 L299 199" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="0.8"/>
+                <text x="150" y="168" text-anchor="middle" class="env-foil">MERRY CHRISTMAS</text>
+              </g>
+            </svg>
+
+            <!-- Top flap: green outside with wax seal, lined inside -->
+            <span class="env-flap">
+              <svg class="env-face env-flap-front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 H300 L172 116 Q150 134 128 116Z" fill="#14200f" opacity="0.4" filter="url(#env-blur)" transform="translate(0 3)"/>
+                <g clip-path="url(#env-clip)" filter="url(#env-grain)">
+                  <path d="M0 0 H300 L172 116 Q150 134 128 116Z" fill="url(#env-g-flap)"/>
+                </g>
+                <path d="M0.5 0.5 L128 116 Q150 134 172 116 L299.5 0.5" fill="none" stroke="#fff" stroke-opacity="0.13" stroke-width="0.8"/>
+                <g class="env-seal" transform="translate(150 115)">
+                  <ellipse cx="1.5" cy="3" rx="18" ry="17" fill="#14200f" opacity="0.35" filter="url(#env-blur)"/>
+                  <path d="M0 -17 C6 -17.5 11 -15 14 -11 C17.5 -7 18 -2 17 3 C16.5 8 14 12 10 15 C6 17.5 1 18 -4 17 C-9 16.5 -13 13.5 -15.5 9 C-18 4.5 -17.5 -1 -16 -6 C-14 -11 -10 -15.5 -5 -16.8 C-3 -17.3 -1.5 -17 0 -17Z" fill="url(#env-g-wax)"/>
+                  <circle r="11.2" fill="none" stroke="#6c1419" stroke-width="1.5" opacity="0.75"/>
+                  <circle r="11.2" fill="none" stroke="#f08a82" stroke-width="0.6" opacity="0.45" transform="translate(-0.7 -0.7)"/>
+                  <path d="M0 -7.5 L2 -2.6 L7.2 -2.3 L3.2 1 L4.5 6.1 L0 3.3 L-4.5 6.1 L-3.2 1 L-7.2 -2.3 L-2 -2.6Z" fill="#7a171c" opacity="0.85"/>
+                  <path d="M0 -7.5 L2 -2.6 L7.2 -2.3 L3.2 1 L4.5 6.1 L0 3.3 L-4.5 6.1 L-3.2 1 L-7.2 -2.3 L-2 -2.6Z" fill="none" stroke="#f08a82" stroke-width="0.5" opacity="0.4" transform="translate(-0.5 -0.5)"/>
+                  <ellipse cx="-6" cy="-8" rx="4.5" ry="2.2" fill="#fff" opacity="0.28" transform="rotate(-30 -6 -8)"/>
+                </g>
+              </svg>
+              <svg class="env-face env-flap-back" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+                <g filter="url(#env-grain)">
+                  <path d="M0 0 H300 L172 116 Q150 134 128 116Z" fill="#4a6444"/>
+                  <path d="M10 5 H290 L169 110 Q150 125 131 110Z" fill="url(#env-liner-r)"/>
+                  <path d="M10 5 H290 L169 110 Q150 125 131 110Z" fill="url(#env-g-fold)"/>
+                </g>
+              </svg>
             </span>
           </button>
+          </div>
         </div>
       </section>
 
-      <section class="info-box uniform-box countdown-box accent-green">
+      <section class="info-box uniform-box countdown-box accent-red">
+        <span class="card-sparkle" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M20 2 L22 10 L30 12 L22 14 L20 22 L18 14 L10 12 L18 10 Z"/><path d="M32 3 L33 6 L36 7 L33 8 L32 11 L31 8 L28 7 L31 6 Z"/></svg></span>
         <h3 class="box-title">Countdown to the big day</h3>
         <div class="box-body">
           <p class="countdown-value" id="countdown-value">&mdash;</p>
@@ -71,6 +207,7 @@
       </section>
 
       <section class="info-box uniform-box participants-box accent-green">
+        <span class="card-sparkle" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M20 2 L22 10 L30 12 L22 14 L20 22 L18 14 L10 12 L18 10 Z"/><path d="M32 3 L33 6 L36 7 L33 8 L32 11 L31 8 L28 7 L31 6 Z"/></svg></span>
         <h3 class="box-title">Participants</h3>
         <div class="box-body">
           <ul class="participants-list" id="participants-list"></ul>
@@ -78,19 +215,21 @@
       </section>
 
       <section class="info-box uniform-box gift-box accent-red">
+        <span class="card-sparkle" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M20 2 L22 10 L30 12 L22 14 L20 22 L18 14 L10 12 L18 10 Z"/><path d="M32 3 L33 6 L36 7 L33 8 L32 11 L31 8 L28 7 L31 6 Z"/></svg></span>
         <h3 class="box-title" id="gift-box-title">Your Match's Gift</h3>
         <p class="box-subtitle">Make a gift for your drawn name.</p>
         <div class="box-body">
-          <span class="box-icon" aria-hidden="true">&#127873;</span>
+          <span class="box-icon card-art bow-art" aria-hidden="true"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 26 C46 6 20 4 18 18 C16 32 44 32 60 26 Z"/><path d="M60 26 C74 6 100 4 102 18 C104 32 76 32 60 26 Z"/><path d="M57 27 C50 40 42 52 34 64"/><path d="M63 27 C70 40 80 50 90 62"/><circle cx="60" cy="26" r="3.2" fill="currentColor"/></svg></span>
           <a class="btn-box-action" id="gift-box-link" href="add-gifts.html">Make a Gift</a>
         </div>
       </section>
 
       <section class="info-box uniform-box wishlist-box accent-green">
+        <span class="card-sparkle" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M20 2 L22 10 L30 12 L22 14 L20 22 L18 14 L10 12 L18 10 Z"/><path d="M32 3 L33 6 L36 7 L33 8 L32 11 L31 8 L28 7 L31 6 Z"/></svg></span>
         <h3 class="box-title">Your Wishlist</h3>
         <p class="box-subtitle">Add items to your wishlist.</p>
         <div class="box-body">
-          <span class="box-icon" id="wishlist-box-icon" aria-hidden="true">&#128221;</span>
+          <span class="box-icon card-art trees-art" id="wishlist-box-icon" aria-hidden="true"><svg viewBox="0 0 120 64" fill="currentColor"><path d="M60 4 L62 9 L67 9 L63 12 L65 17 L60 14 L55 17 L57 12 L53 9 L58 9 Z"/><path d="M60 16 L48 32 L54 32 L44 46 L51 46 L40 60 L80 60 L69 46 L76 46 L66 32 L72 32 Z"/><path d="M24 28 L17 38 L21 38 L14 48 L19 48 L12 58 L36 58 L29 48 L34 48 L27 38 L31 38 Z"/><path d="M96 28 L89 38 L93 38 L86 48 L91 48 L84 58 L108 58 L101 48 L106 48 L99 38 L103 38 Z"/></svg></span>
           <ul class="wishlist-preview-list" id="wishlist-preview-list"></ul>
           <a class="btn-box-action" id="wishlist-box-link" href="wishlist.html">Edit My Wishlist</a>
         </div>
@@ -104,32 +243,7 @@
     <h2 class="tree-title" id="tree-title">Under the tree</h2>
     <p class="tree-subtitle" id="tree-subtitle"></p>
     <div class="tree-scene">
-      <svg class="tree-svg" viewBox="0 0 300 330" aria-hidden="true">
-        <rect x="134" y="262" width="32" height="52" rx="4" fill="#6b4423"/>
-        <path d="M150,140 L36,268 Q150,292 264,268 Z" fill="#2f6b4a"/>
-        <path d="M150,86 L66,192 Q150,210 234,192 Z" fill="#3a7d57"/>
-        <path d="M150,40 L94,122 Q150,136 206,122 Z" fill="#4a8f66"/>
-        <g fill="none" stroke="#d9a92e" stroke-width="3" stroke-linecap="round" opacity="0.85">
-          <path d="M112,104 Q150,124 190,98"/>
-          <path d="M86,168 Q150,196 214,160"/>
-          <path d="M60,240 Q150,276 240,230"/>
-        </g>
-        <g class="tree-ornaments">
-          <circle cx="128" cy="92" r="6" fill="#c94a3a"/>
-          <circle cx="172" cy="112" r="5.5" fill="#aecbef"/>
-          <circle cx="104" cy="150" r="6.5" fill="#d9a92e"/>
-          <circle cx="150" cy="140" r="6" fill="#c94a3a"/>
-          <circle cx="196" cy="182" r="6.5" fill="#f3c2d1"/>
-          <circle cx="120" cy="184" r="5.5" fill="#aecbef"/>
-          <circle cx="82" cy="226" r="7" fill="#c94a3a"/>
-          <circle cx="138" cy="222" r="6" fill="#d9a92e"/>
-          <circle cx="186" cy="246" r="7" fill="#aecbef"/>
-          <circle cx="226" cy="252" r="6" fill="#d9a92e"/>
-          <circle cx="160" cy="194" r="5" fill="#fffaf0"/>
-          <circle cx="104" cy="256" r="5" fill="#fffaf0"/>
-        </g>
-        <polygon class="tree-star" points="150,10 154.7,23.5 169,23.8 157.6,32.5 161.8,46.2 150,38 138.2,46.2 142.4,32.5 131,23.8 145.3,23.5" fill="#e8c074" stroke="#b8872f" stroke-width="1.5" stroke-linejoin="round"/>
-      </svg>
+      <svg class="tree-svg" id="home-tree" viewBox="0 0 380 466" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
       <div class="tree-gifts" id="tree-gifts"></div>
     </div>
   </section>
@@ -153,11 +267,21 @@
     </button>
   </div>
 
+  <!-- Participant wishlist viewer: opens when a name in Participants is clicked -->
+  <dialog class="wishlist-dialog" id="wishlist-dialog" aria-labelledby="wishlist-dialog-title">
+    <button type="button" class="wishlist-dialog-close" id="wishlist-dialog-close" aria-label="Close">&times;</button>
+    <h3 class="wishlist-dialog-title" id="wishlist-dialog-title"></h3>
+    <p class="wishlist-dialog-sub" id="wishlist-dialog-sub"></p>
+    <ul class="wishlist-dialog-list" id="wishlist-dialog-list"></ul>
+    <a class="btn-box-action wishlist-dialog-edit hidden" id="wishlist-dialog-edit" href="wishlist.html">Edit My Wishlist</a>
+  </dialog>
+
   <div class="envelope-overlay" id="envelope-overlay"></div>
-  <p class="overlay-label" id="overlay-label">Your drawn name is</p>
+  <p class="overlay-label" id="overlay-label" aria-live="polite"></p>
 
   <script src="js/shared.js?v=20261218"></script>
-  <script src="js/wrap.js?v=20261218"></script>
-  <script src="js/home.js?v=20261218"></script>
+  <script src="js/wrap.js?v=20261221p"></script>
+  <script src="js/scene.js?v=20261221c"></script>
+  <script src="js/home.js?v=20261221f"></script>
 </body>
 </html>

@@ -40,7 +40,11 @@ export async function resolvePerson(env, request, code) {
 }
 
 // ===== Gift (box contents + wrapping) validation =====
-const PATTERNS = ['bows', 'stars', 'hearts', 'dots', 'snow', 'stripes', 'gingham', 'confetti', 'plain'];
+const PATTERNS = [
+  'bows', 'stars', 'hearts', 'dots', 'snow', 'stripes', 'gingham', 'confetti', 'plain',
+  // Christmas papers
+  'doodle', 'jolly', 'tartan', 'snowmen', 'check', 'candy', 'snowfall', 'evergreen',
+];
 const BOW_STYLES = ['satin', 'gingham', 'linen', 'bakers-twine', 'jute'];
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 

@@ -23,7 +23,7 @@
 
   function tick() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(140, 150, 170, 0.45)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
     for (const f of flakes) {
       f.drift += 0.01;
       f.y += f.speedY;
@@ -102,6 +102,8 @@ SecretSanta.ready.then(async (ctx) => {
   }
 
   function toggleBox(id) {
+    // The box is shut (and on its way to be wrapped): leave it as it is.
+    if (document.getElementById('gift-box-open').classList.contains('lid-on')) return;
     if (isInBox(id)) {
       boxItems = boxItems.filter((itemId) => itemId !== id);
     } else {
@@ -113,6 +115,7 @@ SecretSanta.ready.then(async (ctx) => {
   }
 
   // ===== Render the cardboard box's contents =====
+  const giftBoxEl = document.getElementById('gift-box-open');
   const boxInsideEl = document.getElementById('box-inside');
   const boxCountEl = document.getElementById('box-count');
   const wrapGiftBtn = document.getElementById('wrap-gift-btn');
@@ -237,22 +240,119 @@ SecretSanta.ready.then(async (ctx) => {
     wrapFeedbackTimer = setTimeout(() => wrapFeedbackEl.classList.add('hidden'), 2600);
   }
 
+  // ===== Wrap: the lid drops onto the box, then the closed box flies into
+  // the wrap widget, where it gets wrapped. =====
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const LID_DROP_MS = 650;   // matches the .box-lid transition in add-gifts.css
+  const MODAL_SETTLE_MS = 380; // the wrap modal's own 0.35s entrance
+  const FLY_MS = 850;
+  let wrapRun = 0;           // bumps on every open/close, so a stale run stops
+  let flyingBox = null;
+
+  function endFlight() {
+    if (flyingBox) {
+      flyingBox.remove();
+      flyingBox = null;
+    }
+    const wrapBox = document.getElementById('wrap-box');
+    if (wrapBox) wrapBox.classList.remove('arriving');
+  }
+
+  // Back on the page, the box opens again so more gifts can go in.
+  function reopenBox() {
+    wrapRun++;
+    endFlight();
+    giftBoxEl.style.visibility = '';
+    giftBoxEl.classList.remove('lid-on');
+    renderBox();
+  }
+
+  function openWrapWidget() {
+    window.GiftWrap.open({
+      me,
+      initial: wrap,
+      treeUrl: `${homeUrl}#tree`,
+      onWrapped(newWrap) {
+        const previous = wrap;
+        wrap = newWrap;
+        return persistGift().catch((err) => {
+          wrap = previous;
+          throw err;
+        });
+      },
+      onClose: reopenBox,
+    });
+  }
+
+  async function closeBoxAndWrap() {
+    const run = ++wrapRun;
+    wrapGiftBtn.disabled = true;
+
+    if (reduceMotion.matches) {
+      giftBoxEl.classList.add('lid-on');
+      openWrapWidget();
+      return;
+    }
+
+    // 1. The lid comes down onto the box.
+    giftBoxEl.classList.add('lid-on');
+    await wait(LID_DROP_MS + 150);
+    if (run !== wrapRun) return;
+
+    // 2. A copy of the closed box lifts above the page while the wrap widget
+    //    opens underneath it, with its own box hidden until the copy lands.
+    const from = giftBoxEl.getBoundingClientRect();
+    const lidFrom = giftBoxEl.querySelector('.box-lid').getBoundingClientRect();
+    flyingBox = giftBoxEl.cloneNode(true);
+    flyingBox.removeAttribute('id');
+    flyingBox.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    flyingBox.classList.add('gift-box-flying');
+    Object.assign(flyingBox.style, {
+      left: `${from.left}px`,
+      top: `${from.top}px`,
+      width: `${from.width}px`,
+      height: `${from.height}px`,
+    });
+    document.body.appendChild(flyingBox);
+    giftBoxEl.style.visibility = 'hidden';
+
+    openWrapWidget();
+    const wrapBox = document.getElementById('wrap-box');
+    wrapBox.classList.add('arriving');
+    await wait(MODAL_SETTLE_MS);
+    if (run !== wrapRun) return;
+
+    // 3. Fly it in: the lid lands exactly on the wrap widget's box.
+    const to = wrapBox.getBoundingClientRect();
+    if (!to.width || !lidFrom.width) {
+      endFlight();
+      return;
+    }
+    const scale = to.width / lidFrom.width;
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    const midScale = ((1 + scale) / 2) * 1.08;
+
+    const flight = flyingBox.animate([
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 70}px) scale(${midScale}) rotate(-5deg)`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(0deg)` },
+    ], { duration: FLY_MS, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' });
+
+    try {
+      await flight.finished;
+    } catch (_) {
+      return; // cancelled because the widget was closed mid-flight
+    }
+    if (run !== wrapRun) return;
+    endFlight();
+  }
+
   wrapGiftBtn.addEventListener('click', () => {
     if (wrapGiftBtn.disabled) return;
     if (window.GiftWrap) {
-      window.GiftWrap.open({
-        me,
-        initial: wrap,
-        treeUrl: `${homeUrl}#tree`,
-        onWrapped(newWrap) {
-          const previous = wrap;
-          wrap = newWrap;
-          return persistGift().catch((err) => {
-            wrap = previous;
-            throw err;
-          });
-        },
-      });
+      closeBoxAndWrap();
     } else {
       showWrapFeedback();
     }

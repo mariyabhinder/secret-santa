@@ -85,7 +85,8 @@ body {
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
+  /* Visible, so the gift box's shadow and its dropping lid aren't clipped. */
+  overflow: visible;
 }
 
 .right-col {
@@ -136,28 +137,67 @@ body {
   color: var(--text-sub);
 }
 
-/* Real photo of an open cardboard box, shot from directly above (its
-   background keyed out to transparent). Gift chips are laid over the
-   photographed interior opening, positioned to match that interior. */
-.cardboard-box {
+/* An open gift box seen straight from above, with no lid: an outer rim, four
+   inner walls drawn as trapezoids (each lit differently so the box reads as
+   deep), and the floor, where the gift chips sit. The lid waits out of sight
+   and drops on when the gift is wrapped. */
+.gift-box-open {
+  --box-red: #c8232b;
+  --box-red-light: #e0444b;
   position: relative;
-  width: 300px;
-  margin: 0 auto;
+  width: min(270px, 100%);
+  aspect-ratio: 1;
+  margin: 12px auto 0;
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(160deg, var(--box-red-light), var(--box-red) 45%, #ad1b22);
+  box-shadow:
+    0 22px 36px rgba(90, 20, 20, 0.28),
+    0 4px 10px rgba(90, 20, 20, 0.18),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-.box-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 18px 30px rgba(90, 60, 20, 0.35));
+/* The opening: the rim is the 5% band of the outer box left around it. */
+.box-well {
+  position: absolute;
+  inset: 5%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #8f141a;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.box-wall {
+  position: absolute;
+  inset: 0;
+}
+
+/* Walls are 15% deep. Light comes from the top left, so the far (top) and
+   left walls are in shade and the right and bottom walls catch the light. */
+.box-wall-top {
+  clip-path: polygon(0 0, 100% 0, 85% 15%, 15% 15%);
+  background: linear-gradient(180deg, #7a0f14, #9a161c);
+}
+
+.box-wall-left {
+  clip-path: polygon(0 0, 15% 15%, 15% 85%, 0 100%);
+  background: linear-gradient(90deg, #86121a, #a5191f);
+}
+
+.box-wall-right {
+  clip-path: polygon(100% 0, 100% 100%, 85% 85%, 85% 15%);
+  background: linear-gradient(270deg, #c22029, #b01c23);
+}
+
+.box-wall-bottom {
+  clip-path: polygon(0 100%, 15% 85%, 85% 85%, 100% 100%);
+  background: linear-gradient(0deg, #cf2b33, #b81e25);
 }
 
 .box-inside {
   position: absolute;
-  left: 25.8%;
-  top: 21.7%;
-  width: 46.2%;
-  height: 59.9%;
+  inset: 15%;
   display: flex;
   flex-wrap: wrap;
   align-content: center;
@@ -165,14 +205,61 @@ body {
   gap: 7px;
   padding: 6px;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 35% 30%, rgba(255, 255, 255, 0.08), transparent 70%),
+    linear-gradient(160deg, #a3171e, #8a1319);
+  box-shadow: inset 4px 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* The lid overhangs the box a little, like a real lid. Hidden (large and
+   transparent, as if held above the camera) until .lid-on drops it on. */
+.box-lid {
+  position: absolute;
+  inset: -3%;
+  z-index: 3;
+  border-radius: 9px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(160deg, var(--box-red-light), var(--box-red) 45%, #a81a21);
+  box-shadow:
+    0 26px 40px rgba(90, 20, 20, 0.32),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.07),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.45);
+  pointer-events: none;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.12),
+    opacity 0.3s ease,
+    visibility 0s linear 0.6s;
+}
+
+.gift-box-open.lid-on .box-lid {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* The copy of the closed box that flies into the wrap widget. */
+.gift-box-flying {
+  position: fixed;
+  z-index: 300;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .box-empty-hint {
   margin: 0;
+  padding: 0 10px;
   font-size: 12px;
   font-style: italic;
   text-align: center;
-  color: rgba(255, 250, 238, 0.6);
+  color: rgba(255, 240, 235, 0.8);
 }
 
 .gift-chip {

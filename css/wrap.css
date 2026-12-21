@@ -85,20 +85,35 @@
   background: linear-gradient(180deg, rgba(90, 60, 20, 0.05), rgba(90, 60, 20, 0.02));
 }
 
+/* Square, so the closed gift box from the add-gifts page (seen from above)
+   fits it exactly and is shown whole while it's being wrapped. */
 .wrap-box-stage {
-  width: 220px;
-  height: 260px;
+  width: 240px;
+  max-width: 100%;
+  aspect-ratio: 1;
   perspective: 1100px;
 }
 
+/* Before wrapping, the box is the closed red gift box: its lid, from above. */
 .wrap-box {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  border-radius: 8px;
-  background: linear-gradient(160deg, var(--wrap-kraft), var(--wrap-kraft-dark));
-  box-shadow: 0 18px 34px rgba(90, 60, 20, 0.35);
+  border-radius: 9px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(160deg, #e0444b, #c8232b 45%, #a81a21);
+  box-shadow:
+    0 18px 34px rgba(90, 20, 20, 0.32),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.07),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Hidden while the flying copy of the box is on its way in. */
+.wrap-box.arriving {
+  visibility: hidden;
 }
 
 .wrap-flap {
@@ -138,13 +153,15 @@
   transition-delay: 0.75s;
 }
 
-.wrap-box.wrap-anim .wrap-flap-top,
-.wrap-box.wrap-anim .wrap-flap-bottom {
+/* Wrapping happens one step at a time: paper (.show-paper), then ribbon and
+   bow (.show-bow), then the gift tag (.show-note). */
+.wrap-box.show-paper .wrap-flap-top,
+.wrap-box.show-paper .wrap-flap-bottom {
   transform: rotateX(0deg);
 }
 
-.wrap-box.wrap-anim .wrap-flap-right,
-.wrap-box.wrap-anim .wrap-flap-left {
+.wrap-box.show-paper .wrap-flap-right,
+.wrap-box.show-paper .wrap-flap-left {
   transform: rotateY(0deg);
 }
 
@@ -155,7 +172,6 @@
   z-index: 3;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transition-delay: 1.35s;
 }
 
 .wrap-ribbon-v {
@@ -176,11 +192,11 @@
   transform: scaleX(0);
 }
 
-.wrap-box.wrap-anim .wrap-ribbon-v {
+.wrap-box.show-bow .wrap-ribbon-v {
   transform: scaleY(1);
 }
 
-.wrap-box.wrap-anim .wrap-ribbon-h {
+.wrap-box.show-bow .wrap-ribbon-h {
   transform: scaleX(1);
 }
 
@@ -196,10 +212,11 @@
   opacity: 0;
   transform: scale(0);
   transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
-  transition-delay: 1.85s;
 }
 
-.wrap-box.wrap-anim .wrap-bow {
+/* The bow lands once the ribbon has stretched across. */
+.wrap-box.show-bow .wrap-bow {
+  transition-delay: 0.45s;
   opacity: 1;
   transform: scale(1);
 }
@@ -272,10 +289,9 @@
   opacity: 0;
   transform: translateY(-16px) rotate(-14deg);
   transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
-  transition-delay: 2.35s;
 }
 
-.wrap-box.wrap-anim .wrap-tag {
+.wrap-box.show-note .wrap-tag {
   opacity: 1;
   transform: translateY(0) rotate(5deg);
 }
@@ -398,6 +414,15 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text-main);
+}
+
+.wrap-color-pickers {
+  transition: opacity 0.15s ease;
+}
+
+.wrap-color-pickers.disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 .color-row {

@@ -23,7 +23,7 @@
 
   function tick() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(140, 150, 170, 0.45)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
     for (const f of flakes) {
       f.drift += 0.01;
       f.y += f.speedY;

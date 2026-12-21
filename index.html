@@ -22,62 +22,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261218">
+<link rel="stylesheet" href="css/styles.css?v=20261221">
 </head>
 <body>
 
   <canvas id="snow-canvas"></canvas>
 
-  <div class="scene">
-    <!-- String lights -->
-    <div class="lights-row">
-      <svg class="lights-svg" viewBox="0 0 1600 120" preserveAspectRatio="none">
-        <path class="lights-wire" d="M0,20 Q 100,90 200,30 T 400,30 T 600,30 T 800,30 T 1000,30 T 1200,30 T 1400,30 T 1600,30" />
-      </svg>
-      <div class="bulbs" id="bulbs"></div>
-    </div>
-
-    <!-- Christmas tree -->
-    <div class="tree">
-      <div class="tree-star">&#10022;</div>
-      <div class="tree-tier tier-1"></div>
-      <div class="tree-tier tier-2"></div>
-      <div class="tree-tier tier-3"></div>
-      <div class="tree-trunk"></div>
-      <div class="tree-lights">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-    </div>
-
-    <!-- Snowman -->
-    <div class="snowman">
-      <div class="snowman-hat"></div>
-      <div class="snowman-hat-brim"></div>
-      <div class="snowman-head">
-        <div class="snowman-eye eye-l"></div>
-        <div class="snowman-eye eye-r"></div>
-        <div class="snowman-nose"></div>
-        <div class="snowman-mouth"></div>
-      </div>
-      <div class="snowman-scarf"></div>
-      <div class="snowman-body">
-        <div class="btn b1"></div>
-        <div class="btn b2"></div>
-        <div class="btn b3"></div>
-      </div>
-      <div class="snowman-arm arm-l"></div>
-      <div class="snowman-arm arm-r"></div>
-    </div>
-
-    <!-- Gifts -->
-    <div class="gifts">
-      <div class="gift gift-1"><div class="ribbon-v"></div><div class="ribbon-h"></div><div class="bow">&#127872;</div></div>
-      <div class="gift gift-2"><div class="ribbon-v"></div><div class="ribbon-h"></div><div class="bow">&#127872;</div></div>
-      <div class="gift gift-3"><div class="ribbon-v"></div><div class="ribbon-h"></div><div class="bow">&#127872;</div></div>
-    </div>
-
-    <div class="ground-snow"></div>
+  <!-- Decorative winter scene, drawn by js/scene.js -->
+  <div class="scene" aria-hidden="true">
+    <div class="moon"></div>
+    <svg class="scene-bg" id="scene-bg" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice"></svg>
+    <svg class="scene-tree" id="scene-tree" viewBox="0 0 380 470"></svg>
+    <svg class="scene-snowman" id="scene-snowman" viewBox="0 0 240 336"></svg>
+    <svg class="scene-fg" viewBox="0 0 1600 60" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sc-fg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#e3ebf7"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,30 C140,18 260,34 420,36 C600,38 700,26 860,28 C1040,30 1160,40 1320,34 C1440,30 1520,22 1600,26 L1600,60 L0,60 Z" fill="url(#sc-fg)"/>
+    </svg>
+    <svg class="string-lights" id="string-lights" preserveAspectRatio="xMidYMin meet"></svg>
   </div>
 
   <!-- Main card -->
@@ -232,6 +198,7 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=20261218"></script>
+  <script src="js/scene.js?v=20261221"></script>
+  <script src="js/main.js?v=20261221"></script>
 </body>
 </html>

@@ -7,8 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/add-gifts.css?v=20261218">
-<link rel="stylesheet" href="css/wrap.css?v=20261218">
+<link rel="stylesheet" href="css/add-gifts.css?v=20261221">
+<link rel="stylesheet" href="css/wrap.css?v=20261221q">
+<link rel="stylesheet" href="css/festive-bg.css?v=20261221">
 </head>
 <body>
 
@@ -26,11 +27,17 @@
 
       <div class="box-area">
         <p class="box-count" id="box-count">0 gifts in the box</p>
-        <div class="cardboard-box">
-          <img src="images/open-box.png" alt="Open cardboard gift box" class="box-photo">
-          <div class="box-inside" id="box-inside">
-            <p class="box-empty-hint" id="box-empty-hint">Empty for now &mdash; add a gift!</p>
+        <div class="gift-box-open" id="gift-box-open" role="img" aria-label="Open gift box, seen from above">
+          <div class="box-well">
+            <span class="box-wall box-wall-top"></span>
+            <span class="box-wall box-wall-right"></span>
+            <span class="box-wall box-wall-bottom"></span>
+            <span class="box-wall box-wall-left"></span>
+            <div class="box-inside" id="box-inside">
+              <p class="box-empty-hint" id="box-empty-hint">Empty for now &mdash; add a gift!</p>
+            </div>
           </div>
+          <div class="box-lid" aria-hidden="true"></div>
         </div>
         <button type="button" class="btn-wrap-gift" id="wrap-gift-btn" disabled>Wrap Your Gift</button>
         <p class="wrap-feedback hidden" id="wrap-feedback">&#127873; Gift wrapped and ready to give!</p>
@@ -94,12 +101,16 @@
           <div class="wrap-panels">
             <div class="wrap-panel active" data-panel="wrapper">
               <span class="wrap-mini-preview" id="pattern-mini-preview"></span>
+              <p class="wrap-panel-label">christmas papers</p>
+              <div class="pattern-grid" id="design-grid"></div>
               <p class="wrap-panel-label">pattern</p>
               <div class="pattern-grid" id="pattern-grid"></div>
-              <p class="wrap-panel-label">paper</p>
-              <div class="color-row" id="paper-color-row"></div>
-              <p class="wrap-panel-label">print</p>
-              <div class="color-row" id="print-color-row"></div>
+              <div class="wrap-color-pickers" id="wrap-color-pickers">
+                <p class="wrap-panel-label">paper</p>
+                <div class="color-row" id="paper-color-row"></div>
+                <p class="wrap-panel-label">print</p>
+                <div class="color-row" id="print-color-row"></div>
+              </div>
             </div>
 
             <div class="wrap-panel" data-panel="bow">
@@ -129,7 +140,7 @@
   </div>
 
   <script src="js/shared.js?v=20261218"></script>
-  <script src="js/wrap.js?v=20261218"></script>
-  <script src="js/add-gifts.js?v=20261218"></script>
+  <script src="js/wrap.js?v=20261221q"></script>
+  <script src="js/add-gifts.js?v=20261221b"></script>
 </body>
 </html>
